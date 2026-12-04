@@ -26,7 +26,10 @@ app.include_router(api_keys_router)
 async def home():
     index_file = Path(__file__).resolve().parent.parent / "index.html"
     return FileResponse(index_file)
-
+@app.get("/dashboard.html")
+async def dashboard():
+    dashboard_file = Path(__file__).resolve().parent.parent / "dashboard.html"
+    return FileResponse(dashboard_file)
 
 @app.get("/health")
 async def health():
