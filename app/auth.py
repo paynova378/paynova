@@ -122,8 +122,10 @@ def get_current_merchant(
             detail="Merchant not found"
         )
 
-    return merchant
-  @router.get("/me", response_model=MerchantResponse)
+        return merchant
+
+
+@router.get("/me", response_model=MerchantResponse)
 def get_my_profile(
     merchant: Merchant = Depends(get_current_merchant)
 ):
