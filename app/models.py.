@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    Column, String, DateTime, Integer, ForeignKey
+    Column, String, DateTime, Integer, ForeignKey, Boolean
 )
 from sqlalchemy.orm import relationship
 
