@@ -16,7 +16,7 @@ def generate_key(
     db: Session = Depends(get_db),
     merchant: Merchant = Depends(get_current_merchant)
 ):
-    raw_key = "pn_live_" + secrets.token_urlsafe(32)
+    raw_key = "pn_test_" + secrets.token_urlsafe(32)
 
     key_hash = hashlib.sha256(
         raw_key.encode()
