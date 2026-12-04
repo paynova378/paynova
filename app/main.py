@@ -24,11 +24,8 @@ app.include_router(api_keys_router)
 
 @app.get("/")
 async def home():
-    return {
-        "name": "PayNova",
-        "status": "operational",
-        "version": "1.0.0"
-    }
+    index_file = Path(__file__).resolve().parent.parent / "index.html"
+    return FileResponse(index_file)
 
 
 @app.get("/health")
