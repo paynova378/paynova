@@ -7,7 +7,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
-    DATABASE_URL = "sqlite:///./paynova_dev.db"
+    DATABASE_URL = "sqlite:////tmp/paynova_dev.db"
 
 connect_args = {}
 
