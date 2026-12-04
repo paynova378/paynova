@@ -2,7 +2,9 @@
 from fastapi import FastAPI
 from app.database import Base, engine
 from app import models
+
 from app.auth import router as auth_router
+from app.payments import router as payments_router
 
 app = FastAPI(
     title="PayNova API",
@@ -13,8 +15,9 @@ app = FastAPI(
 # Development database initialization
 Base.metadata.create_all(bind=engine)
 
-# Authentication routes
+# API routes
 app.include_router(auth_router)
+app.include_router(payments_router)
 
 
 @app.get("/")
