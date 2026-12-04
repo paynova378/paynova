@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayNova | Merchant Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f4f6ff;font-family:Arial,sans-serif}
+header{padding:22px;background:#121a30;border-bottom:1px solid #27334d}
+.logo{font-size:25px;font-weight:bold;color:#65a8ff}
+main{padding:22px;max-width:1100px;margin:auto}
+h1{font-size:27px}
+.muted{color:#9ba9c2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.card{background:#151f36;border:1px solid #293650;border-radius:13px;padding:20px;margin-bottom:16px}
+.card h3{color:#aebbd2;font-size:14px;font-weight:normal}
+.value{font-size:25px;font-weight:bold;margin-top:12px}
+button{background:#367df5;color:white;border:0;border-radius:8px;padding:12px 17px;font-weight:bold;margin-top:10px}
+button:active{opacity:.8}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:13px;border-bottom:1px solid #293650;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="logo">PayNova.</div></header>
+<main>
+<h1>Merchant Dashboard</h1>
+<p class="muted">Welcome to your PayNova workspace.</p>
+
+<div class="grid">
+<div class="card"><h3>Total Transactions</h3><div class="value">0</div></div>
+<div class="card"><h3>Successful Payments</h3><div class="value">0</div></div>
+<div class="card"><h3>Test Balance</h3><div class="value">₹0.00</div></div>
+</div>
+
+<div class="card">
+<h2>Quick Actions</h2>
+<button onclick="alert('Payment creation will be connected next!')">Create Test Payment</button>
+<button onclick="alert('API key management will be connected next!')">Manage API Keys</button>
+</div>
+
+<div class="card">
+<h2>Recent Transactions</h2>
+<p class="muted">No transactions yet.</p>
+</div>
+
+<div class="card">
+<h2>Account Status</h2>
+<p class="muted">Development mode — simulated payments only.</p>
+</div>
+</main>
+</body>
+</html>
+
