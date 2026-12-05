@@ -112,7 +112,7 @@ def get_current_merchant(
             detail="Invalid or expired token"
         )
 
-        merchant = db.query(Merchant).filter(
+    merchant = db.query(Merchant).filter(
         Merchant.id == merchant_id
     ).first()
 
