@@ -115,14 +115,14 @@ def get_current_merchant(
     merchant = db.query(Merchant).filter(
         Merchant.id == merchant_id
     ).first()
+    
+if not merchant:
+    raise HTTPException(
+        status_code=401,
+        detail="Merchant not found"
+    )
 
-    if not merchant:
-        raise HTTPException(
-            status_code=401,
-            detail="Merchant not found"
-        )
-
-        return merchant
+return merchant
 
 
 @router.get("/me", response_model=MerchantResponse)
