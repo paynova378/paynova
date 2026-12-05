@@ -5,52 +5,456 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PayNova | Merchant Dashboard</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f4f6ff;font-family:Arial,sans-serif}
-header{padding:22px;background:#121a30;border-bottom:1px solid #27334d}
+body{
+  margin:0;background:#0b1020;color:#f4f6ff;
+  font-family:Arial,sans-serif
+}
+header{
+  padding:22px;background:#121a30;
+  border-bottom:1px solid #27334d;
+  display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:10px
+}
 .logo{font-size:25px;font-weight:bold;color:#65a8ff}
 main{padding:22px;max-width:1100px;margin:auto}
 h1{font-size:27px}
+h2{font-size:20px}
+h3{color:#aebbd2;font-size:14px;font-weight:normal}
 .muted{color:#9ba9c2}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
-.card{background:#151f36;border:1px solid #293650;border-radius:13px;padding:20px;margin-bottom:16px}
-.card h3{color:#aebbd2;font-size:14px;font-weight:normal}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:15px
+}
+.card{
+  background:#151f36;border:1px solid #293650;
+  border-radius:13px;padding:20px;margin-bottom:16px
+}
 .value{font-size:25px;font-weight:bold;margin-top:12px}
-button{background:#367df5;color:white;border:0;border-radius:8px;padding:12px 17px;font-weight:bold;margin-top:10px}
+button{
+  background:#367df5;color:white;border:0;
+  border-radius:8px;padding:12px 17px;
+  font-weight:bold;margin:5px 5px 5px 0;
+  cursor:pointer
+}
 button:active{opacity:.8}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:13px;border-bottom:1px solid #293650;font-size:13px}
+button.secondary{background:#263550}
+button.danger{background:#a33b4a}
+input{
+  width:100%;padding:13px;margin:8px 0;
+  border:1px solid #394866;border-radius:8px;
+  background:#0b1020;color:white;font-size:15px
+}
+pre{
+  background:#0b1020;border:1px solid #293650;
+  border-radius:9px;padding:15px;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  color:#a9d5ff;font-size:12px
+}
+.status{color:#65a8ff;overflow-wrap:anywhere}
+.section{margin-top:20px}
+.small{font-size:12px;color:#9ba9c2}
+.hidden{display:none}
 </style>
 </head>
+
 <body>
-<header><div class="logo">PayNova.</div></header>
+
+<header>
+  <div class="logo">PayNova.</div>
+  <button class="secondary" id="logoutBtn">Logout</button>
+</header>
+
 <main>
+
 <h1>Merchant Dashboard</h1>
-<p class="muted">Welcome to your PayNova workspace.</p>
+<p class="muted" id="welcome">Loading your account...</p>
 
 <div class="grid">
-<div class="card"><h3>Total Transactions</h3><div class="value">0</div></div>
-<div class="card"><h3>Successful Payments</h3><div class="value">0</div></div>
-<div class="card"><h3>Test Balance</h3><div class="value">₹0.00</div></div>
+
+  <div class="card">
+    <h3>Total Transactions</h3>
+    <div class="value">Not available</div>
+  </div>
+
+  <div class="card">
+    <h3>Successful Payments</h3>
+    <div class="value">Not available</div>
+  </div>
+
+  <div class="card">
+    <h3>Test Balance</h3>
+    <div class="value">Not available</div>
+  </div>
+
+</div>
+
+<!-- ACCOUNT -->
+
+<div class="card">
+  <h2>Account Status</h2>
+  <p class="muted" id="accountStatus">Checking account...</p>
+  <button id="verifyBtn">Verify My Account</button>
+</div>
+
+<!-- API KEY MANAGEMENT -->
+
+<div class="card">
+  <h2>API Key Management</h2>
+
+  <p class="muted">
+    Generate a test API key for your merchant account.
+  </p>
+
+  <button id="generateBtn">Generate API Key</button>
+
+  <label class="small">Your API Key</label>
+  <input id="apiKey" type="text"
+    placeholder="Your API key will appear here" readonly>
+
+  <button id="copyBtn" class="secondary">Copy API Key</button>
+
+  <p class="small">
+    Keep your API key private. Do not share it publicly.
+    Key listing and revocation are not connected yet.
+  </p>
+</div>
+
+<!-- CREATE PAYMENT -->
+
+<div class="card">
+  <h2>Create Test Payment</h2>
+
+  <p class="muted">
+    Create a payment record using PayNova.
+  </p>
+
+  <label class="small">Amount in INR</label>
+  <input id="amount" type="number"
+    min="0.01" step="0.01" placeholder="Enter amount">
+
+  <button id="createBtn">Create Payment</button>
+</div>
+
+<!-- GET PAYMENT -->
+
+<div class="card">
+  <h2>Get Payment Details</h2>
+
+  <label class="small">Payment ID</label>
+  <input id="paymentId" type="text"
+    placeholder="Enter your payment ID">
+
+  <button id="getBtn">Get Payment</button>
+</div>
+
+<!-- RESPONSE -->
+
+<div class="card">
+  <h2>API Response</h2>
+  <pre id="response">Waiting for your first request...</pre>
 </div>
 
 <div class="card">
-<h2>Quick Actions</h2>
-<button onclick="alert('Payment creation will be connected next!')">Create Test Payment</button>
-<button onclick="alert('API key management will be connected next!')">Manage API Keys</button>
+  <h2>Latest Payment</h2>
+  <p class="muted" id="latestPayment">
+    No payment created during this session.
+  </p>
 </div>
 
 <div class="card">
-<h2>Recent Transactions</h2>
-<p class="muted">No transactions yet.</p>
+  <h2>Development Mode</h2>
+  <p class="muted">
+    PayNova is currently in test mode.
+    Payment records do not represent collected money.
+  </p>
 </div>
 
-<div class="card">
-<h2>Account Status</h2>
-<p class="muted">Development mode — simulated payments only.</p>
-</div>
 </main>
+
+<script>
+const API_BASE = "";
+
+let token = sessionStorage.getItem("paynova_access_token") || "";
+let key = sessionStorage.getItem("paynova_api_key") || "";
+
+const responseBox = document.getElementById("response");
+const apiKeyInput = document.getElementById("apiKey");
+
+apiKeyInput.value = key;
+
+function showMessage(message) {
+  document.getElementById("accountStatus").textContent = message;
+}
+
+function showResponse(data) {
+  responseBox.textContent = JSON.stringify(data, null, 2);
+}
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(API_BASE + path, options);
+  const text = await response.text();
+
+  let data;
+
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = {detail: text || "Invalid server response"};
+  }
+
+  if (!response.ok) {
+    let detail = data.detail || data.message || "Request failed";
+
+    if (Array.isArray(detail)) {
+      detail = detail.map(item => item.msg || JSON.stringify(item)).join(", ");
+    }
+
+    throw new Error(
+      typeof detail === "string" ? detail : JSON.stringify(detail)
+    );
+  }
+
+  return data;
+}
+
+function authHeaders() {
+  return {
+    "Authorization": "Bearer " + token
+  };
+}
+
+function paymentHeaders() {
+  return {
+    "X-API-Key": key,
+    "Content-Type": "application/json"
+  };
+}
+
+// VERIFY ACCOUNT
+
+async function verifyAccount() {
+  if (!token) {
+    throw new Error("Please log in first.");
+  }
+
+  showMessage("Verifying account...");
+
+  try {
+    const data = await apiRequest("/auth/me", {
+      method: "GET",
+      headers: authHeaders()
+    });
+
+    const identity =
+      data.email || data.business_name || "Merchant";
+
+    document.getElementById("welcome").textContent =
+      "Welcome, " + identity + "!";
+
+    showMessage("Account verified successfully!");
+    showResponse(data);
+
+    return true;
+
+  } catch (error) {
+    showMessage("Verification failed: " + error.message);
+    throw error;
+  }
+}
+
+document.getElementById("verifyBtn").addEventListener(
+  "click",
+  async () => {
+    try {
+      await verifyAccount();
+    } catch (error) {
+      showResponse({error: error.message});
+    }
+  }
+);
+
+// GENERATE API KEY
+
+document.getElementById("generateBtn").addEventListener(
+  "click",
+  async () => {
+    try {
+      showMessage("Generating API key...");
+
+      const data = await apiRequest("/api-keys/generate", {
+        method: "POST",
+        headers: authHeaders()
+      });
+
+      if (!data.api_key) {
+        showResponse(data);
+        throw new Error("API key missing from response.");
+      }
+
+      key = data.api_key;
+
+      sessionStorage.setItem("paynova_api_key", key);
+      apiKeyInput.value = key;
+
+      showResponse(data);
+      showMessage("API key generated successfully!");
+
+    } catch (error) {
+      showMessage(error.message);
+      showResponse({error: error.message});
+    }
+  }
+);
+
+// COPY API KEY
+
+document.getElementById("copyBtn").addEventListener(
+  "click",
+  async () => {
+    if (!key) {
+      showMessage("Generate an API key first.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(key);
+      showMessage("API key copied successfully!");
+    } catch {
+      showMessage("Clipboard unavailable. Copy the key manually.");
+    }
+  }
+);
+
+// CREATE PAYMENT
+
+document.getElementById("createBtn").addEventListener(
+  "click",
+  async () => {
+    try {
+      if (!key) {
+        throw new Error("Generate an API key first.");
+      }
+
+      const amount = Number(
+        document.getElementById("amount").value
+      );
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Enter a valid amount.");
+      }
+
+      const amountPaise = Math.round(amount * 100);
+
+      if (!Number.isSafeInteger(amountPaise) || amountPaise < 1) {
+        throw new Error("Invalid payment amount.");
+      }
+
+      showMessage("Creating payment...");
+
+      const data = await apiRequest("/payments/create", {
+        method: "POST",
+        headers: paymentHeaders(),
+        body: JSON.stringify({
+          amount_paise: amountPaise,
+          currency: "INR"
+        })
+      });
+
+      showResponse(data);
+
+      if (data.payment_id) {
+        document.getElementById("paymentId").value =
+          data.payment_id;
+
+        document.getElementById("latestPayment").textContent =
+          "Payment ID: " + data.payment_id +
+          " | Amount: ₹" + (data.amount_paise / 100).toFixed(2) +
+          " | Status: " + data.status;
+      }
+
+      showMessage("Payment created successfully!");
+
+    } catch (error) {
+      showMessage(error.message);
+      showResponse({error: error.message});
+    }
+  }
+);
+
+// GET PAYMENT
+
+document.getElementById("getBtn").addEventListener(
+  "click",
+  async () => {
+    try {
+      if (!key) {
+        throw new Error("Generate an API key first.");
+      }
+
+      const id = document.getElementById("paymentId").value.trim();
+
+      if (!id) {
+        throw new Error("Enter a payment ID.");
+      }
+
+      showMessage("Retrieving payment...");
+
+      const data = await apiRequest(
+        "/payments/" + encodeURIComponent(id),
+        {
+          method: "GET",
+          headers: {
+            "X-API-Key": key
+          }
+        }
+      );
+
+      showResponse(data);
+      showMessage("Payment retrieved successfully!");
+
+    } catch (error) {
+      showMessage(error.message);
+      showResponse({error: error.message});
+    }
+  }
+);
+
+// LOGOUT
+
+document.getElementById("logoutBtn").addEventListener(
+  "click",
+  () => {
+    sessionStorage.removeItem("paynova_access_token");
+    sessionStorage.removeItem("paynova_api_key");
+
+    window.location.href = "/";
+  }
+);
+
+// STARTUP
+
+async function startDashboard() {
+  if (!token) {
+    window.location.href = "/";
+    return;
+  }
+
+  try {
+    await verifyAccount();
+  } catch {
+    sessionStorage.removeItem("paynova_access_token");
+    sessionStorage.removeItem("paynova_api_key");
+    window.location.href = "/";
+  }
+}
+
+startDashboard();
+
+</script>
+
 </body>
 </html>
-
