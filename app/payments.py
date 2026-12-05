@@ -14,7 +14,9 @@ router = APIRouter(prefix="/payments", tags=["Payments"])
 def create_payment(
     data: PaymentCreate,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant)
+    merchant: Merchant = Depends(
+        get_current_merchant_from_api_key
+    )
 ):
     payment = Payment(
         merchant_id=merchant.id,
@@ -40,7 +42,7 @@ def get_payment(
     payment_id: str,
     db: Session = Depends(get_db),
     merchant: Merchant = Depends(
-    get_current_merchant_from_api_key
+        get_current_merchant_from_api_key
     )
 ):
     payment = db.query(Payment).filter(
@@ -60,4 +62,4 @@ def get_payment(
         "currency": payment.currency,
         "status": payment.status
     }
-  
+    
