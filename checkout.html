@@ -1,1 +1,112 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayNova Checkout</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f3f5fa;
+      font-family: Arial, sans-serif;
+      color: #172033;
+    }
+
+    .checkout {
+      background: white;
+      width: 90%;
+      max-width: 420px;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 8px 35px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      color: #2457e6;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #687386;
+      margin-bottom: 30px;
+    }
+
+    .amount-box {
+      background: #f3f6ff;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .amount {
+      font-size: 32px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .details {
+      display: flex;
+      justify-content: space-between;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    .status {
+      color: #b7791f;
+      font-weight: bold;
+    }
+
+    .message {
+      color: #687386;
+      font-size: 13px;
+      margin-top: 25px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="checkout">
+    <h1>PayNova</h1>
+    <p class="subtitle">Secure checkout</p>
+
+    <div class="amount-box">
+      <div>Amount to pay</div>
+      <div class="amount" id="amount">Loading...</div>
+    </div>
+
+    <div class="details">
+      <span>Payment ID</span>
+      <span id="paymentId">Loading...</span>
+    </div>
+
+    <div class="details">
+      <span>Currency</span>
+      <span id="currency">INR</span>
+    </div>
+
+    <div class="details">
+      <span>Status</span>
+      <span class="status" id="status">Loading...</span>
+    </div>
+
+    <p class="message">
+      Payment details are displayed for verification.
+      No money has been collected.
+    </p>
+  </div>
+
+</body>
+</html>
+
