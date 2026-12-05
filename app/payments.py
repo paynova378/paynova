@@ -39,7 +39,9 @@ def create_payment(
 def get_payment(
     payment_id: str,
     db: Session = Depends(get_db),
-    merchant: Merchant = Depends(get_current_merchant)
+    merchant: Merchant = Depends(
+    get_current_merchant_from_api_key
+    )
 ):
     payment = db.query(Payment).filter(
         Payment.id == payment_id,
