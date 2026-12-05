@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Payment, Merchant
 from app.schemas import PaymentCreate
-from app.auth import get_current_merchant
+from app.api_key_auth import get_current_merchant_from_api_key
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
 
