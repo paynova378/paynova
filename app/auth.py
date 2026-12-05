@@ -112,17 +112,17 @@ def get_current_merchant(
             detail="Invalid or expired token"
         )
 
-    merchant = db.query(Merchant).filter(
+        merchant = db.query(Merchant).filter(
         Merchant.id == merchant_id
     ).first()
-    
-if not merchant:
-    raise HTTPException(
-        status_code=401,
-        detail="Merchant not found"
-    )
 
-return merchant
+    if not merchant:
+        raise HTTPException(
+            status_code=401,
+            detail="Merchant not found"
+        )
+
+    return merchant
 
 
 @router.get("/me", response_model=MerchantResponse)
