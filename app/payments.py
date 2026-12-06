@@ -1,14 +1,20 @@
 
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Payment, Merchant
+from app.models import Payment, PaymentSession, Merchant
 from app.schemas import PaymentCreate
 from app.api_key_auth import get_current_merchant_from_api_key
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
 
+
+# ---------------------------------
+# EXISTING: CREATE PAYMENT
+# ---------------------------------
 
 @router.post("/create")
 def create_payment(
@@ -37,6 +43,91 @@ def create_payment(
     }
 
 
+# ---------------------------------
+# NEW: CREATE CHECKOUT SESSION
+# ---------------------------------
+
+@router.post("/sessions")
+def create_payment_session(
+    data: PaymentCreate,
+    db: Session = Depends(get_db),
+    merchant: Merchant = Depends(
+        get_current_merchant_from_api_key
+    )
+):
+    now = datetime.now(timezone.utc)
+    expires_at = now + timedelta(minutes=5)
+
+    session = PaymentSession(
+        merchant_id=merchant.id,
+        amount_paise=data.amount_paise,
+        currency=data.currency,
+        status="created",
+        created_at=now,
+        expires_at=expires_at
+    )
+
+    db.add(session)
+    db.commit()
+    db.refresh(session)
+
+    return {
+        "session_id": session.id,
+        "amount_paise": session.amount_paise,
+        "currency": session.currency,
+        "status": session.status,
+        "expires_at": session.expires_at.isoformat(),
+        "checkout_path": (
+            f"/checkout.html?session_id={session.id}"
+        )
+    }
+
+
+# ---------------------------------
+# NEW: PUBLIC CHECKOUT SESSION
+# ---------------------------------
+
+@router.get("/sessions/{session_id}")
+def get_payment_session(
+    session_id: str,
+    db: Session = Depends(get_db)
+):
+    session = db.query(PaymentSession).filter(
+        PaymentSession.id == session_id
+    ).first()
+
+    if not session:
+        raise HTTPException(
+            status_code=404,
+            detail="Checkout session not found"
+        )
+
+    now = datetime.now(timezone.utc)
+    expires_at = session.expires_at
+
+    # Handle databases that return naive timestamps
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+
+    if session.status == "created" and now >= expires_at:
+        session.status = "expired"
+        db.commit()
+        db.refresh(session)
+
+    return {
+        "session_id": session.id,
+        "business_name": session.merchant.business_name,
+        "amount_paise": session.amount_paise,
+        "currency": session.currency,
+        "status": session.status,
+        "expires_at": session.expires_at.isoformat()
+    }
+
+
+# ---------------------------------
+# EXISTING: GET PAYMENT
+# ---------------------------------
+
 @router.get("/{payment_id}")
 def get_payment(
     payment_id: str,
@@ -62,4 +153,3 @@ def get_payment(
         "currency": payment.currency,
         "status": payment.status
     }
-    
