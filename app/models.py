@@ -3,7 +3,12 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    Column, String, DateTime, Integer, ForeignKey, Boolean
+    Column,
+    String,
+    DateTime,
+    Integer,
+    ForeignKey,
+    Boolean
 )
 from sqlalchemy.orm import relationship
 
@@ -21,6 +26,7 @@ class Merchant(Base):
     business_name = Column(String(150), nullable=False)
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
+
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -34,15 +40,18 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id = Column(String, primary_key=True, default=generate_id)
+
     merchant_id = Column(
         String,
         ForeignKey("merchants.id"),
         nullable=False,
         index=True
     )
+
     amount_paise = Column(Integer, nullable=False)
     currency = Column(String(3), default="INR", nullable=False)
     status = Column(String(30), default="created", nullable=False)
+
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -50,6 +59,8 @@ class Payment(Base):
     )
 
     merchant = relationship("Merchant", back_populates="payments")
+
+
 class ApiKey(Base):
     __tablename__ = "api_keys"
 
@@ -72,3 +83,32 @@ class ApiKey(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+
+
+class PaymentSession(Base):
+    __tablename__ = "payment_sessions"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    amount_paise = Column(Integer, nullable=False)
+    currency = Column(String(3), default="INR", nullable=False)
+    status = Column(String(30), default="created", nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    expires_at = Column(
+        DateTime(timezone=True),
+        nullable=False
+    )
+    
