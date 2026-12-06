@@ -111,4 +111,4 @@ class PaymentSession(Base):
         DateTime(timezone=True),
         nullable=False
     )
-    
+    merchant = relationship("Merchant")
