@@ -112,3 +112,32 @@ class PaymentSession(Base):
         nullable=False
     )
     merchant = relationship("Merchant")
+class BalanceTransaction(Base):
+    __tablename__ = "balance_transactions"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    amount_paise = Column(Integer, nullable=False)
+    transaction_type = Column(String(30), nullable=False)
+    description = Column(String(255), nullable=True)
+
+    source = Column(
+        String(30),
+        default="demo",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
