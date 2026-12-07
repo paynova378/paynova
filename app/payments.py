@@ -1,4 +1,4 @@
-
+from app.qr_generator import generate_qr
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
