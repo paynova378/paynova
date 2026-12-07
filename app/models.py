@@ -140,4 +140,7 @@ class BalanceTransaction(Base):
         nullable=False
     )
 
-    merchant = relationship("Merchant")
+        merchant = relationship("Merchant")
+
+
+class BalanceTransaction(Base):
