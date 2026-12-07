@@ -144,4 +144,40 @@ class BalanceTransaction(Base):
     )
 
     merchant = relationship("Merchant")
-  
+
+class MerchantBankAccount(Base):
+    __tablename__ = "merchant_bank_accounts"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    bank_name = Column(String(100), nullable=False)
+    account_holder_name = Column(String(150), nullable=False)
+
+    # Store only the last four digits in this demo.
+    account_last4 = Column(String(4), nullable=False)
+
+    ifsc_code = Column(String(11), nullable=False)
+
+    verification_status = Column(
+        String(30),
+        default="pending",
+        nullable=False
+    )
+
+    is_primary = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
+    
