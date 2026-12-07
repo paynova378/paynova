@@ -153,3 +153,16 @@ def get_payment(
         "currency": payment.currency,
         "status": payment.status
     }
+@router.get("/qr-demo")
+def generate_demo_qr():
+
+    demo_data = "PAYNOVA DEMO ONLY - NOT A REAL PAYMENT"
+
+    qr_image = generate_qr(demo_data)
+
+    return {
+        "status": "success",
+        "type": "demo",
+        "qr_image": qr_image,
+        "message": "Demo QR generated successfully"
+    }
