@@ -1,1 +1,147 @@
 
+import uuid
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    Column,
+    String,
+    DateTime,
+    Integer,
+    ForeignKey,
+    Boolean
+)
+from sqlalchemy.orm import relationship
+
+from app.database import Base
+
+
+def generate_id():
+    return str(uuid.uuid4())
+
+
+class Merchant(Base):
+    __tablename__ = "merchants"
+
+    id = Column(String, primary_key=True, default=generate_id)
+    business_name = Column(String(150), nullable=False)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    password_hash = Column(String(255), nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    payments = relationship("Payment", back_populates="merchant")
+
+
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    amount_paise = Column(Integer, nullable=False)
+    currency = Column(String(3), default="INR", nullable=False)
+    status = Column(String(30), default="created", nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant", back_populates="payments")
+
+
+class ApiKey(Base):
+    __tablename__ = "api_keys"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    key_prefix = Column(String(12), nullable=False)
+    key_hash = Column(String(64), unique=True, nullable=False)
+
+    is_active = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+
+class PaymentSession(Base):
+    __tablename__ = "payment_sessions"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    amount_paise = Column(Integer, nullable=False)
+    currency = Column(String(3), default="INR", nullable=False)
+    status = Column(String(30), default="created", nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    expires_at = Column(
+        DateTime(timezone=True),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
+
+
+class BalanceTransaction(Base):
+    __tablename__ = "balance_transactions"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    amount_paise = Column(Integer, nullable=False)
+    transaction_type = Column(String(30), nullable=False)
+    description = Column(String(255), nullable=True)
+
+    source = Column(
+        String(30),
+        default="demo",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
+  
