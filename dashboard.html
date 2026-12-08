@@ -1,1 +1,758 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayNova | Merchant Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#0D1524;
+  --panel:#172235;
+  --blue:#2563EB;
+  --light:#60A5FA;
+  --text:#F4F6FF;
+  --muted:#91A0B8;
+  --border:#2b3a52;
+  --green:#22C55E;
+  --red:#EF4444;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+button,input{font:inherit}
+button{cursor:pointer}
+
+.layout{display:flex;min-height:100vh}
+
+.sidebar{
+  width:245px;
+  background:#101b2d;
+  border-right:1px solid var(--border);
+  padding:24px 15px;
+  position:fixed;
+  top:0;bottom:0;left:0;
+  overflow-y:auto;
+  z-index:10;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:800;
+  margin:5px 12px 35px;
+}
+.logo span{color:var(--light)}
+
+.nav-label{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+  margin:22px 12px 10px;
+}
+
+.nav-btn{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border:0;
+  background:transparent;
+  color:#b9c5d8;
+  padding:13px 12px;
+  border-radius:9px;
+  text-align:left;
+  margin:3px 0;
+  font-size:14px;
+}
+
+.nav-btn:hover,.nav-btn.active{
+  background:#20375a;
+  color:white;
+}
+
+.main{
+  margin-left:245px;
+  width:calc(100% - 245px);
+  min-width:0;
+}
+
+.topbar{
+  min-height:75px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 30px;
+  background:#111d30;
+}
+
+.topbar h2{font-size:19px;margin:0}
+
+.top-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.avatar{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:var(--blue);
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+}
+
+.content{
+  padding:28px;
+  max-width:1500px;
+  margin:auto;
+}
+
+.page{display:none}
+.page.active{display:block}
+
+.page-heading{margin-bottom:23px}
+.page-heading h1{font-size:25px;margin:0 0 8px}
+.page-heading p{color:var(--muted);margin:0;line-height:1.5}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:17px;
+  margin-bottom:22px;
+}
+
+.card,.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:21px;
+  min-width:0;
+}
+
+.panel{margin-bottom:20px}
+
+.stat-label{color:var(--muted);font-size:13px}
+.stat-value{font-size:27px;font-weight:bold;margin-top:12px}
+.stat-note{color:var(--muted);font-size:12px;margin-top:8px}
+
+.section-title{font-size:17px;margin:0 0 18px}
+
+label{
+  display:block;
+  color:#cbd5e1;
+  font-size:13px;
+  margin-bottom:8px;
+}
+
+input{
+  width:100%;
+  background:#0d182a;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:8px;
+  padding:12px;
+  outline:none;
+  margin-bottom:16px;
+}
+
+input:focus{border-color:var(--light)}
+
+.btn{
+  border:0;
+  border-radius:8px;
+  padding:12px 17px;
+  font-weight:bold;
+  background:var(--blue);
+  color:white;
+  transition:.15s;
+}
+
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:#30415b}
+.btn-danger{background:#7f2932}
+.btn-small{padding:8px 12px;font-size:12px}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.form-grid .full{grid-column:1/-1}
+
+.result{
+  display:none;
+  margin-top:17px;
+  background:#0d182a;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:15px;
+  overflow-wrap:anywhere;
+  line-height:1.6;
+  font-size:13px;
+  white-space:pre-line;
+}
+
+.result.show{display:block}
+.result.success{border-color:#166534}
+.result.error{border-color:#991b1b}
+
+.muted{color:var(--muted)}
+
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#263750;
+  font-size:11px;
+}
+
+.status.demo{color:#fbbf24;background:#493719}
+
+.table-wrap{overflow-x:auto}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:500px;
+}
+
+th,td{
+  text-align:left;
+  padding:13px 10px;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+
+th{color:var(--muted);font-weight:500}
+
+.empty{color:var(--muted);padding:20px 0;font-size:13px}
+
+.key-box{
+  background:#0b1525;
+  border:1px solid var(--border);
+  padding:14px;
+  border-radius:8px;
+  overflow-wrap:anywhere;
+  margin:12px 0;
+  font-family:monospace;
+}
+
+.info,.warning{
+  padding:13px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:17px;
+}
+
+.info{
+  background:#172d4b;
+  border:1px solid #294d78;
+  color:#bfdbfe;
+}
+
+.warning{
+  background:#3b2c16;
+  border:1px solid #70501e;
+  color:#fde68a;
+}
+
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+
+.mobile-menu{
+  display:none;
+  background:#263750;
+  border:0;
+  color:white;
+  padding:9px 12px;
+  border-radius:7px;
+}
+
+.code{
+  background:#0a1423;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:16px;
+  overflow-x:auto;
+  white-space:pre;
+  font-family:monospace;
+  font-size:12px;
+  line-height:1.7;
+  color:#bfdbfe;
+}
+
+.footer-note{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:25px;
+  text-align:center;
+}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:.2s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;width:100%}
+  .mobile-menu{display:block}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:600px){
+  .content{padding:17px}
+  .topbar{padding:13px 16px}
+  .topbar h2{font-size:16px}
+  .grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:auto}
+  .panel{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">Pay<span>Nova</span></div>
+
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-btn active" data-page="overview">◫ Overview</button>
+  <button class="nav-btn" data-page="payments">⇄ Payments</button>
+  <button class="nav-btn" data-page="lookup">⌕ Payment Lookup</button>
+  <button class="nav-btn" data-page="history">◷ Activity History</button>
+
+  <div class="nav-label">MERCHANT</div>
+  <button class="nav-btn" data-page="banks">▣ Bank Accounts</button>
+  <button class="nav-btn" data-page="withdrawals">↗ Withdrawals</button>
+  <button class="nav-btn" data-page="apikeys">⌘ API Key Management</button>
+
+  <div class="nav-label">DEVELOPER</div>
+  <button class="nav-btn" data-page="docs">▤ API Documentation</button>
+
+  <div class="nav-label">ACCOUNT</div>
+  <button class="nav-btn" data-page="profile">♙ Business Profile</button>
+  <button class="nav-btn" data-page="settings">⚙ Settings</button>
+  <button class="nav-btn" id="logoutBtn">⇥ Logout</button>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div class="row">
+    <button class="mobile-menu" id="menuBtn">☰</button>
+    <h2 id="topTitle">Overview</h2>
+  </div>
+  <div class="top-right">
+    <span class="status demo">DEMO MODE</span>
+    <div class="avatar" id="avatar">P</div>
+  </div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="page-overview">
+  <div class="page-heading">
+    <h1>Welcome back, <span id="welcomeName">Merchant</span></h1>
+    <p>Here's an overview of your PayNova test environment.</p>
+  </div>
+
+  <div class="warning">
+    PayNova is currently a demo prototype. Test payment records and QR codes do not represent real payments. No money is collected or transferred.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="stat-label">Test Payments Created</div>
+      <div class="stat-value" id="statPayments">0</div>
+      <div class="stat-note">Recorded in this browser</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Checkout Sessions Created</div>
+      <div class="stat-value" id="statSessions">0</div>
+      <div class="stat-note">Recorded in this browser</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">Bank Accounts Added</div>
+      <div class="stat-value" id="statBanks">0</div>
+      <div class="stat-note">Demo account records</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <h3 class="section-title">Quick Actions</h3>
+      <button class="btn btn-secondary btn-small" id="refreshOverviewBtn">Refresh</button>
+    </div>
+    <div class="actions">
+      <button class="btn" data-goto="payments">Create Test Payment</button>
+      <button class="btn btn-secondary" data-goto="apikeys">Manage API Keys</button>
+      <button class="btn btn-secondary" data-goto="banks">Add Bank Account</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 class="section-title">Recent Browser Activity</h3>
+    <div id="overviewActivity" class="empty">No activity recorded yet.</div>
+  </div>
+</section>
+
+<section class="page" id="page-payments">
+  <div class="page-heading">
+    <h1>Payments</h1>
+    <p>Create test payments and checkout sessions using your API key.</p>
+  </div>
+
+  <div class="info">
+    Generate an API key first in API Key Management. Payment creation uses the X-API-Key header.
+  </div>
+
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <div class="panel">
+      <h3 class="section-title">Create Test Payment</h3>
+      <form id="paymentForm">
+        <label for="paymentAmount">Amount (INR)</label>
+        <input id="paymentAmount" type="number" min="0.01" max="1000000" step="0.01" placeholder="Example: 499.00" required>
+        <button class="btn" type="submit" id="createPaymentBtn">Create Test Payment</button>
+      </form>
+      <div class="result" id="paymentResult"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="section-title">Create Checkout Session</h3>
+      <form id="sessionForm">
+        <label for="sessionAmount">Amount (INR)</label>
+        <input id="sessionAmount" type="number" min="0.01" max="1000000" step="0.01" placeholder="Example: 499.00" required>
+        <button class="btn" type="submit" id="createSessionBtn">Create Checkout Session</button>
+      </form>
+      <div class="result" id="sessionResult"></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-lookup">
+  <div class="page-heading">
+    <h1>Payment Lookup</h1>
+    <p>Find a payment using its payment ID.</p>
+  </div>
+  <div class="panel">
+    <form id="lookupForm">
+      <label for="paymentId">Payment ID</label>
+      <input id="paymentId" placeholder="Enter payment ID" required>
+      <button class="btn" type="submit">Find Payment</button>
+    </form>
+    <div class="result" id="lookupResult"></div>
+  </div>
+</section>
+
+<section class="page" id="page-history">
+  <div class="page-heading">
+    <h1>Activity History</h1>
+    <p>Payments and checkout sessions created from this browser.</p>
+  </div>
+  <div class="info">
+    This is local browser activity, not a complete server-side transaction history. Your backend does not currently provide a payment-list endpoint.
+  </div>
+  <div class="panel">
+    <div class="row">
+      <h3 class="section-title">Recent Activity</h3>
+      <button class="btn btn-secondary btn-small" id="clearHistoryBtn">Clear Local History</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>ID</th><th>Amount</th><th>Status</th></tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-banks">
+  <div class="page-heading">
+    <h1>Bank Accounts</h1>
+    <p>Add and view demo bank account records.</p>
+  </div>
+  <div class="warning">
+    Demo storage only. Adding an account does not verify bank ownership or enable payouts. Enter only the last four account digits, never your full account number.
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Add Bank Account</h3>
+    <form id="bankForm">
+      <div class="form-grid">
+        <div>
+          <label for="bankName">Bank Name</label>
+          <input id="bankName" minlength="2" maxlength="100" placeholder="Bank name" required>
+        </div>
+        <div>
+          <label for="accountHolder">Account Holder Name</label>
+          <input id="accountHolder" minlength="2" maxlength="150" placeholder="Account holder name" required>
+        </div>
+        <div>
+          <label for="accountLast4">Last Four Account Digits</label>
+          <input id="accountLast4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" required>
+        </div>
+        <div>
+          <label for="ifscCode">IFSC Code</label>
+          <input id="ifscCode" maxlength="11" placeholder="ABCD0123456" required>
+        </div>
+        <div class="full">
+          <button class="btn" type="submit">Add Demo Bank Account</button>
+        </div>
+      </div>
+    </form>
+    <div class="result" id="bankResult"></div>
+  </div>
+  <div class="panel">
+    <div class="row">
+      <h3 class="section-title">Saved Bank Accounts</h3>
+      <button class="btn btn-secondary btn-small" id="refreshBanksBtn">Refresh</button>
+    </div>
+    <div id="bankList" class="empty">Loading bank accounts...</div>
+  </div>
+</section>
+
+<section class="page" id="page-withdrawals">
+  <div class="page-heading">
+    <h1>Withdrawals</h1>
+    <p>View withdrawal records and demo availability.</p>
+  </div>
+  <div class="warning">
+    Withdrawals are disabled in demo mode. PayNova does not transfer money or deduct balances.
+  </div>
+  <div class="panel">
+    <div class="row">
+      <h3 class="section-title">Withdrawal History</h3>
+      <button class="btn btn-secondary btn-small" id="refreshWithdrawalsBtn">Refresh</button>
+    </div>
+    <div id="withdrawalList" class="empty">Loading withdrawal history...</div>
+  </div>
+</section>
+
+<section class="page" id="page-apikeys">
+  <div class="page-heading">
+    <h1>API Key Management</h1>
+    <p>Generate a test API key for your payment requests.</p>
+  </div>
+  <div class="warning">
+    Your backend currently supports generating API keys, but does not provide API-key listing, revocation or activation endpoints.
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Generate API Key</h3>
+    <p class="muted" style="font-size:13px;line-height:1.6">
+      The generated key is returned only once by the backend. PayNova stores it temporarily in this browser session so you can use it for test API requests.
+    </p>
+    <button class="btn" id="generateKeyBtn">Generate New Test API Key</button>
+    <div class="result" id="keyResult"></div>
+    <div id="currentKeyArea" style="display:none">
+      <label>Current browser-session API key</label>
+      <div class="key-box" id="keyDisplay"></div>
+      <div class="actions">
+        <button class="btn btn-secondary btn-small" id="toggleKeyBtn">Hide Key</button>
+        <button class="btn btn-secondary btn-small" id="copyKeyBtn">Copy Key</button>
+      </div>
+    </div>
+    <div class="info" style="margin-top:20px">
+      Keep your API key private. Do not put it in public code repositories or share it with anyone.
+    </div>
+  </div>
+</section>
+
+<section class="page" id="page-docs">
+  <div class="page-heading">
+    <h1>API Documentation</h1>
+    <p>Basic PayNova test API examples.</p>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Create Test Payment</h3>
+    <div class="code" id="paymentExample">curl -X POST "/payments/create" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -d '{"amount_paise":49900,"currency":"INR"}'</div>
+    <button class="btn btn-secondary btn-small copy-example" data-target="paymentExample">Copy Example</button>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Create Checkout Session</h3>
+    <div class="code" id="sessionExample">curl -X POST "/payments/sessions" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -d '{"amount_paise":49900,"currency":"INR"}'</div>
+    <button class="btn btn-secondary btn-small copy-example" data-target="sessionExample">Copy Example</button>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Payment Lookup</h3>
+    <div class="code" id="lookupExample">curl -X GET "/payments/PAYMENT_ID" \
+  -H "X-API-Key: YOUR_API_KEY"</div>
+    <button class="btn btn-secondary btn-small copy-example" data-target="lookupExample">Copy Example</button>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Authentication</h3>
+    <div class="code">Authorization: Bearer YOUR_ACCESS_TOKEN</div>
+  </div>
+</section>
+
+<section class="page" id="page-profile">
+  <div class="page-heading">
+    <h1>Business Profile</h1>
+    <p>Your registered merchant account details.</p>
+  </div>
+  <div class="info">
+    Your current backend supports viewing your profile. Profile editing is not implemented yet.
+  </div>
+  <div class="panel">
+    <div class="row">
+      <h3 class="section-title">Merchant Information</h3>
+      <button class="btn btn-secondary btn-small" id="refreshProfileBtn">Refresh Profile</button>
+    </div>
+    <label>Merchant ID</label>
+    <div class="key-box" id="profileId">Loading...</div>
+    <label>Business Name</label>
+    <div class="key-box" id="profileBusiness">Loading...</div>
+    <label>Email Address</label>
+    <div class="key-box" id="profileEmail">Loading...</div>
+  </div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="page-heading">
+    <h1>Settings</h1>
+    <p>Manage this browser's PayNova session.</p>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Session Information</h3>
+    <p class="muted" style="font-size:13px;line-height:1.7">
+      Your merchant access token is stored in sessionStorage. Your API key is also stored temporarily in this browser session.
+    </p>
+    <button class="btn btn-secondary" id="clearKeyBtn">Clear Browser API Key</button>
+  </div>
+  <div class="panel">
+    <h3 class="section-title">Logout</h3>
+    <p class="muted">End your current merchant session.</p>
+    <button class="btn btn-danger" id="settingsLogoutBtn">Logout</button>
+  </div>
+</section>
+
+<div class="footer-note">PayNova © 2026 · Demo Payment Infrastructure</div>
+
+</div>
+</main>
+</div>
+
+<script>
+"use strict";
+
+/* CONFIGURATION */
+
+const API_BASE = "";
+const token = sessionStorage.getItem("paynova_access_token");
+
+let apiKey = sessionStorage.getItem("paynova_api_key") || "";
+let currentKeyVisible = true;
+let activity = [];
+
+const $ = id => document.getElementById(id);
+
+try {
+  activity = JSON.parse(sessionStorage.getItem("paynova_activity") || "[]");
+  if (!Array.isArray(activity)) activity = [];
+} catch {
+  activity = [];
+}
+
+/* AUTH CHECK */
+
+if (!token) {
+  window.location.replace("/");
+}
+
+/* HELPERS */
+
+function safeJSON(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {};
+  }
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function setResult(id, message, type = "success") {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = message;
+  el.className = "result show " + type;
+}
+
+async function apiRequest(path, options = {}) {
+  const headers = {...(options.headers || {})};
+
+  if (options.auth !== false && token) {
+    headers.Authorization = "Bearer " + token;
+  }
+
+  if (options.apiKey) {
+    if (!apiKey) throw new Error("Generate an API key first.");
+    headers["X-API-Key"] = apiKey;
+  }
+
+  if (options.body) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers
+  });
+
+  const text = await response.text();
+  const data = safeJSON(text);
+
+  if (!response.ok) {
+    const detail = data.detail;
+    throw new Error(
+      typeof detail === "string"
+        ? detail
+        : "Request failed (" + response.status + ")"
+    );
+  }
+
+  return data;
+}
+
+/* NAVIGATION */
+
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === "page-" + name);
+  });
+
+  document.
