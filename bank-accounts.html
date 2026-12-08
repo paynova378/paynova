@@ -1,1 +1,481 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayNova | Bank Accounts</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#0D1524;
+  --panel:#172235;
+  --panel2:#202F45;
+  --blue:#2563EB;
+  --text:#F8FAFC;
+  --muted:#94A3B8;
+  --green:#22C55E;
+  --red:#EF4444;
+  --border:#2D3B50;
+}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 5%;
+  border-bottom:1px solid var(--border);
+  background:var(--panel);
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+  color:#60A5FA;
+}
+
+.container{
+  width:90%;
+  max-width:850px;
+  margin:35px auto;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
+}
+
+h1{margin:0;font-size:27px}
+.subtitle{color:var(--muted);margin-top:8px}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:24px;
+  margin-bottom:22px;
+}
+
+h2{font-size:19px;margin-top:0}
+
+label{
+  display:block;
+  margin:16px 0 8px;
+  color:#CBD5E1;
+  font-size:14px;
+}
+
+input{
+  width:100%;
+  padding:13px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:#0D1524;
+  color:white;
+  outline:none;
+  font-size:15px;
+}
+
+input:focus{border-color:var(--blue)}
+
+button{
+  border:0;
+  border-radius:8px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-weight:bold;
+  font-size:14px;
+}
+
+.primary{
+  background:var(--blue);
+  color:white;
+}
+
+.secondary{
+  background:var(--panel2);
+  color:white;
+  border:1px solid var(--border);
+}
+
+button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+
+.account{
+  background:#101B2D;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:17px;
+  margin-top:13px;
+}
+
+.account-name{
+  font-weight:bold;
+  font-size:16px;
+  margin-bottom:9px;
+}
+
+.account-detail{
+  color:var(--muted);
+  font-size:14px;
+  margin-top:6px;
+}
+
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  background:#3B2F13;
+  color:#FACC15;
+  font-size:12px;
+  margin-top:10px;
+}
+
+.notice{
+  padding:13px;
+  border-radius:9px;
+  background:#172D49;
+  color:#BFDBFE;
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+
+.message{
+  margin-top:15px;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.error{color:#F87171}
+.success{color:#4ADE80}
+.muted{color:var(--muted)}
+
+.empty{
+  text-align:center;
+  padding:25px 10px;
+  color:var(--muted);
+}
+
+@media(max-width:600px){
+  header{padding:16px 5%}
+  .container{margin:25px auto}
+  .panel{padding:18px}
+  h1{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PayNova</div>
+  <button class="secondary" onclick="goDashboard()">
+    Dashboard
+  </button>
+</header>
+
+<main class="container">
+
+  <div class="top">
+    <div>
+      <h1>Bank Accounts</h1>
+      <div class="subtitle">
+        Manage your saved demo bank account details.
+      </div>
+    </div>
+  </div>
+
+  <div class="notice">
+    DEMO MODE: This page stores account details for demonstration.
+    It does not verify bank ownership or transfer money.
+    Only the last four account digits are stored by this demo.
+  </div>
+
+  <section class="panel">
+    <h2>Add Bank Account</h2>
+
+    <form id="bankForm">
+
+      <label for="bankName">Bank Name</label>
+      <input
+        id="bankName"
+        type="text"
+        maxlength="100"
+        placeholder="e.g. State Bank of India"
+        required
+      >
+
+      <label for="holderName">Account Holder Name</label>
+      <input
+        id="holderName"
+        type="text"
+        maxlength="150"
+        placeholder="Enter account holder name"
+        required
+      >
+
+      <label for="accountNumber">Account Number</label>
+      <input
+        id="accountNumber"
+        type="text"
+        inputmode="numeric"
+        maxlength="34"
+        placeholder="Enter account number"
+        required
+      >
+
+      <label for="ifsc">IFSC Code</label>
+      <input
+        id="ifsc"
+        type="text"
+        maxlength="11"
+        placeholder="e.g. SBIN0001234"
+        required
+      >
+
+      <div class="actions">
+        <button class="primary" id="saveButton" type="submit">
+          Save Bank Account
+        </button>
+        <button class="secondary" type="button" onclick="loadAccounts()">
+          Refresh
+        </button>
+      </div>
+
+      <div id="formMessage" class="message"></div>
+
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Saved Bank Accounts</h2>
+    <div id="accountsList">
+      <div class="empty">Loading bank accounts...</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const API_BASE = "";
+const token = sessionStorage.getItem("paynova_access_token");
+
+const $ = id => document.getElementById(id);
+
+function goDashboard(){
+  window.location.href = "/dashboard.html";
+}
+
+function showMessage(message,type){
+  $("formMessage").textContent = message;
+  $("formMessage").className = "message " + type;
+}
+
+function authHeaders(){
+  return {
+    "Authorization":"Bearer " + token,
+    "Content-Type":"application/json"
+  };
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+async function loadAccounts(){
+
+  if(!token){
+    window.location.href = "/";
+    return;
+  }
+
+  const container = $("accountsList");
+  container.innerHTML =
+    '<div class="empty">Loading bank accounts...</div>';
+
+  try{
+
+    const response = await fetch(
+      API_BASE + "/bank-accounts/",
+      {
+        method:"GET",
+        headers:authHeaders()
+      }
+    );
+
+    if(response.status === 401){
+      sessionStorage.removeItem("paynova_access_token");
+      window.location.href = "/";
+      return;
+    }
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.detail || "Unable to load bank accounts");
+    }
+
+    const accounts = Array.isArray(data)
+      ? data
+      : (data.accounts || []);
+
+    if(accounts.length === 0){
+      container.innerHTML =
+        '<div class="empty">No bank accounts added yet.</div>';
+      return;
+    }
+
+    container.innerHTML = accounts.map(account => {
+
+      const bank = escapeHTML(account.bank_name);
+      const holder = escapeHTML(account.account_holder_name);
+      const last4 = escapeHTML(account.account_last4);
+      const ifsc = escapeHTML(account.ifsc_code);
+      const status = escapeHTML(account.verification_status || "pending");
+
+      return `
+        <div class="account">
+          <div class="account-name">${bank}</div>
+          <div class="account-detail">
+            Account Holder: ${holder}
+          </div>
+          <div class="account-detail">
+            Account Number: •••• ${last4}
+          </div>
+          <div class="account-detail">
+            IFSC: ${ifsc}
+          </div>
+          <div class="status">
+            ${status}
+          </div>
+        </div>
+      `;
+
+    }).join("");
+
+  }catch(error){
+
+    container.innerHTML =
+      '<div class="empty error">' +
+      escapeHTML(error.message) +
+      '</div>';
+
+  }
+}
+
+$("bankForm").addEventListener("submit",async function(event){
+
+  event.preventDefault();
+
+  if(!token){
+    window.location.href = "/";
+    return;
+  }
+
+  const bankName = $("bankName").value.trim();
+  const holderName = $("holderName").value.trim();
+  const accountNumber = $("accountNumber").value.trim();
+  const ifsc = $("ifsc").value.trim().toUpperCase();
+
+  if(!bankName || !holderName || !accountNumber || !ifsc){
+    showMessage("Please complete all fields.","error");
+    return;
+  }
+
+  if(!/^[0-9]{4,34}$/.test(accountNumber)){
+    showMessage("Please enter a valid numeric account number.","error");
+    return;
+  }
+
+  if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
+    showMessage("Please enter a valid IFSC format.","error");
+    return;
+  }
+
+  $("saveButton").disabled = true;
+  $("saveButton").textContent = "Saving...";
+
+  try{
+
+    const response = await fetch(
+      API_BASE + "/bank-accounts/",
+      {
+        method:"POST",
+        headers:authHeaders(),
+        body:JSON.stringify({
+          bank_name:bankName,
+          account_holder_name:holderName,
+          account_number:accountNumber,
+          ifsc_code:ifsc
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : "Unable to save bank account"
+      );
+    }
+
+    showMessage("Bank account saved successfully!","success");
+
+    $("bankForm").reset();
+
+    await loadAccounts();
+
+  }catch(error){
+
+    showMessage(error.message,"error");
+
+  }finally{
+
+    $("saveButton").disabled = false;
+    $("saveButton").textContent = "Save Bank Account";
+
+  }
+
+});
+
+if(!token){
+  window.location.href = "/";
+}else{
+  loadAccounts();
+}
+</script>
+
+</body>
+</html>
+
