@@ -180,4 +180,45 @@ class MerchantBankAccount(Base):
     )
 
     merchant = relationship("Merchant")
+
+class Withdrawal(Base):
+    __tablename__ = "withdrawals"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    bank_account_id = Column(
+        String,
+        ForeignKey("merchant_bank_accounts.id"),
+        nullable=False
+    )
+
+    amount_paise = Column(Integer, nullable=False)
+
+    status = Column(
+        String(30),
+        default="demo_not_processed",
+        nullable=False
+    )
+
+    source = Column(
+        String(30),
+        default="demo",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
+    bank_account = relationship("MerchantBankAccount")
     
