@@ -558,3 +558,652 @@ footer{
 
 <script>
 
+// ==================================
+// CONFIGURATION
+// ==================================
+
+const API_BASE = "";
+
+const token =
+  sessionStorage.getItem("paynova_access_token");
+
+let apiKey =
+  sessionStorage.getItem("paynova_api_key");
+
+let currentCheckoutUrl = "";
+
+
+// ==================================
+// GENERAL HELPERS
+// ==================================
+
+function showResponse(data){
+
+  const element = document.getElementById("apiResponse");
+
+  if(!element) return;
+
+  element.textContent =
+    typeof data === "string"
+      ? data
+      : JSON.stringify(data,null,2);
+
+}
+
+
+function formatINR(amount){
+
+  return "₹" + Number(amount || 0).toFixed(2);
+
+}
+
+
+function escapeHTML(value){
+
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+
+}
+
+
+// ==================================
+// TRANSACTION HISTORY
+// ==================================
+
+function getHistory(){
+
+  try{
+
+    return JSON.parse(
+      localStorage.getItem("paynova_transactions") || "[]"
+    );
+
+  }catch{
+
+    return [];
+
+  }
+
+}
+
+
+function saveHistory(history){
+
+  localStorage.setItem(
+    "paynova_transactions",
+    JSON.stringify(history)
+  );
+
+}
+
+
+function loadHistory(){
+
+  const history = getHistory();
+
+  const list =
+    document.getElementById("transactionList");
+
+  if(!list) return;
+
+  document.getElementById("totalTransactions").textContent =
+    history.length;
+
+  document.getElementById("testPayments").textContent =
+    history.length;
+
+  document.getElementById("successfulPayments").textContent =
+    history.filter(item => item.status === "paid").length;
+
+  if(history.length === 0){
+
+    list.innerHTML =
+      '<tr><td colspan="4" class="empty">No transactions yet.</td></tr>';
+
+    return;
+
+  }
+
+  list.innerHTML = "";
+
+  history.slice().reverse().forEach(item => {
+
+    const row = document.createElement("tr");
+
+    [
+      item.payment_id,
+      formatINR(item.amount_paise / 100),
+      item.currency,
+      item.status
+    ].forEach(value => {
+
+      const cell = document.createElement("td");
+
+      cell.textContent = value ?? "";
+
+      row.appendChild(cell);
+
+    });
+
+    list.appendChild(row);
+
+  });
+
+}
+
+
+// ==================================
+// API REQUEST
+// ==================================
+
+async function apiRequest(path,options={}){
+
+  const response = await fetch(
+    API_BASE + path,
+    options
+  );
+
+  const text = await response.text();
+
+  let data;
+
+  try{
+
+    data = JSON.parse(text);
+
+  }catch{
+
+    data = text;
+
+  }
+
+  if(!response.ok){
+
+    throw new Error(
+      typeof data === "object"
+        ? JSON.stringify(data)
+        : data
+    );
+
+  }
+
+  return data;
+
+}
+
+
+// ==================================
+// AUTHENTICATED MERCHANT HEADERS
+// ==================================
+
+function merchantHeaders(extra={}){
+
+  return {
+    "Authorization":"Bearer " + token,
+    ...extra
+  };
+
+}
+
+
+// ==================================
+// ACCOUNT VERIFICATION
+// ==================================
+
+async function verifyAccount(){
+
+  try{
+
+    const data = await apiRequest("/auth/me",{
+
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+
+    });
+
+    document.getElementById("accountStatus").textContent =
+      "Account authenticated";
+
+    document.getElementById("accountStatus").className =
+      "status success";
+
+    document.getElementById("accountResult").textContent =
+      JSON.stringify(data,null,2);
+
+    document.getElementById("merchantEmail").textContent =
+      data.email || data.business_name || "Merchant account";
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("accountStatus").textContent =
+      "Account verification failed";
+
+    document.getElementById("accountStatus").className =
+      "status error";
+
+    document.getElementById("accountResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// GENERATE API KEY
+// ==================================
+
+async function generateKey(){
+
+  try{
+
+    const data = await apiRequest("/api-keys/generate",{
+
+      method:"POST",
+
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+
+    });
+
+    if(!data.api_key){
+
+      throw new Error(
+        "API response did not contain an api_key field."
+      );
+
+    }
+
+    apiKey = data.api_key;
+
+    sessionStorage.setItem(
+      "paynova_api_key",
+      apiKey
+    );
+
+    document.getElementById("apiKeyDisplay").value =
+      apiKey;
+
+    document.getElementById("keyResult").textContent =
+      "API key generated successfully.";
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("keyResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// COPY API KEY
+// ==================================
+
+async function copyKey(){
+
+  if(!apiKey){
+
+    document.getElementById("keyResult").textContent =
+      "Generate an API key first.";
+
+    return;
+
+  }
+
+  try{
+
+    await navigator.clipboard.writeText(apiKey);
+
+    document.getElementById("keyResult").textContent =
+      "API key copied.";
+
+  }catch{
+
+    document.getElementById("keyResult").textContent =
+      "Clipboard unavailable.";
+
+  }
+
+}
+
+
+// ==================================
+// CREATE TEST PAYMENT
+// ==================================
+
+async function createPayment(){
+
+  try{
+
+    if(!apiKey){
+
+      throw new Error("Generate an API key first.");
+
+    }
+
+    const amount =
+      Number(document.getElementById("amount").value);
+
+    if(!Number.isFinite(amount) || amount <= 0){
+
+      throw new Error(
+        "Enter a valid amount greater than zero."
+      );
+
+    }
+
+    const amountPaise = Math.round(amount * 100);
+
+    if(!Number.isSafeInteger(amountPaise) || amountPaise <= 0){
+
+      throw new Error("Enter a valid amount.");
+
+    }
+
+    const data = await apiRequest("/payments/create",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json",
+        "X-API-Key":apiKey
+      },
+
+      body:JSON.stringify({
+        amount_paise:amountPaise,
+        currency:"INR"
+      })
+
+    });
+
+    document.getElementById("paymentResult").textContent =
+      JSON.stringify(data,null,2);
+
+    if(data.payment_id){
+
+      const history = getHistory();
+
+      history.push({
+        payment_id:data.payment_id,
+        amount_paise:data.amount_paise,
+        currency:data.currency,
+        status:data.status
+      });
+
+      saveHistory(history);
+
+      document.getElementById("paymentIdInput").value =
+        data.payment_id;
+
+      loadHistory();
+
+    }
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("paymentResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// CREATE PAYMENT SESSION
+// ==================================
+
+async function createPaymentSession(){
+
+  const button =
+    document.getElementById("createSessionButton");
+
+  try{
+
+    if(!apiKey){
+      throw new Error("Generate an API key first.");
+    }
+
+    const amount =
+      Number(document.getElementById("sessionAmount").value);
+
+    if(!Number.isFinite(amount) || amount <= 0){
+      throw new Error("Enter a valid session amount greater than zero.");
+    }
+
+    const amountPaise = Math.round(amount * 100);
+
+    if(!Number.isSafeInteger(amountPaise) || amountPaise <= 0){
+      throw new Error("Enter a valid amount.");
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating Session...";
+
+    document.getElementById("sessionResult").textContent =
+      "Connecting to PayNova backend...";
+
+    document.getElementById("checkoutControls").hidden = true;
+
+    currentCheckoutUrl = "";
+
+    const data = await apiRequest("/payments/sessions",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json",
+        "X-API-Key":apiKey
+      },
+
+      body:JSON.stringify({
+        amount_paise:amountPaise,
+        currency:"INR"
+      })
+
+    });
+
+    if(!data.session_id || !data.checkout_path){
+      throw new Error(
+        "Session response is missing session_id or checkout_path."
+      );
+    }
+
+    currentCheckoutUrl = new URL(
+      data.checkout_path,
+      window.location.origin
+    ).href;
+
+    document.getElementById("checkoutLink").value =
+      currentCheckoutUrl;
+
+    document.getElementById("checkoutControls").hidden = false;
+
+    document.getElementById("sessionResult").textContent =
+      JSON.stringify({
+        session_id:data.session_id,
+        amount_paise:data.amount_paise,
+        amount_inr:"₹" + (data.amount_paise / 100).toFixed(2),
+        currency:data.currency,
+        status:data.status,
+        expires_at:data.expires_at,
+        checkout_url:currentCheckoutUrl
+      },null,2);
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("sessionResult").textContent =
+      "Error: " + error.message;
+
+    showResponse(error.message);
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "Create Payment Session";
+
+  }
+
+}
+
+
+// ==================================
+// COPY CHECKOUT LINK
+// ==================================
+
+async function copyCheckoutLink(){
+
+  if(!currentCheckoutUrl){
+    document.getElementById("sessionResult").textContent =
+      "Create a payment session first.";
+    return;
+  }
+
+  try{
+
+    await navigator.clipboard.writeText(currentCheckoutUrl);
+
+    document.getElementById("sessionResult").textContent +=
+      "\n\nCheckout link copied successfully.";
+
+  }catch{
+
+    document.getElementById("sessionResult").textContent +=
+      "\n\nClipboard unavailable.";
+
+  }
+
+}
+
+
+// ==================================
+// OPEN CHECKOUT
+// ==================================
+
+function openCheckout(){
+
+  if(!currentCheckoutUrl){
+    return;
+  }
+
+  window.open(
+    currentCheckoutUrl,
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+}
+
+
+// ==================================
+// PAYMENT LOOKUP
+// ==================================
+
+async function getPayment(){
+
+  try{
+
+    if(!apiKey){
+      throw new Error("Generate an API key first.");
+    }
+
+    const id =
+      document.getElementById("paymentIdInput").value.trim();
+
+    if(!id){
+      throw new Error("Enter a payment ID.");
+    }
+
+    const data = await apiRequest(
+      "/payments/" + encodeURIComponent(id),
+      {
+        headers:{
+          "X-API-Key":apiKey
+        }
+      }
+    );
+
+    document.getElementById("lookupResult").textContent =
+      JSON.stringify(data,null,2);
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("lookupResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// LOGOUT
+// ==================================
+
+function logout(){
+
+  sessionStorage.removeItem("paynova_access_token");
+  sessionStorage.removeItem("paynova_api_key");
+
+  window.location.href = "/";
+
+}
+
+
+// ==================================
+// START DASHBOARD
+// ==================================
+
+async function startDashboard(){
+
+  if(!token){
+    window.location.href = "/";
+    return;
+  }
+
+  if(apiKey){
+
+    document.getElementById("apiKeyDisplay").value =
+      apiKey;
+
+  }
+
+  loadHistory();
+
+  await verifyAccount();
+
+}
+
+startDashboard();
+
+</script>
+
+</body>
+</html>
