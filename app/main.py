@@ -12,7 +12,7 @@ from app.payments import router as payments_router
 from app.api_keys import router as api_keys_router
 from app.balance import router as balance_router
 from app.bank_accounts import router as bank_accounts_router
-
+from app.withdrawals import router as withdrawals_router
 
 app = FastAPI(
     title="PayNova API",
