@@ -1,1 +1,629 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayNova | Merchant Balance</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:#0b1020;
+  color:#f4f6ff;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  min-height:75px;
+  padding:0 6%;
+  background:#121a30;
+  border-bottom:1px solid #26334e;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:bold;
+  color:#6d91ff;
+}
+
+.header-actions{
+  display:flex;
+  gap:10px;
+}
+
+button{
+  border:0;
+  border-radius:8px;
+  padding:11px 17px;
+  cursor:pointer;
+  color:white;
+}
+
+.back-button,
+.logout-button{
+  background:#26334e;
+}
+
+.action{
+  background:#3868f5;
+  padding:12px 18px;
+}
+
+button:hover{
+  opacity:.88;
+}
+
+button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:30px 20px;
+}
+
+.welcome{
+  margin-bottom:25px;
+}
+
+h1{
+  margin-bottom:8px;
+}
+
+.muted{
+  color:#929db4;
+  font-size:14px;
+  line-height:1.6;
+}
+
+.card{
+  background:#121a30;
+  border:1px solid #26334e;
+  border-radius:14px;
+  padding:24px;
+  margin-bottom:20px;
+}
+
+.section-title{
+  font-size:19px;
+  margin-top:0;
+}
+
+.balance-card{
+  background:linear-gradient(135deg,#172c58,#121a30);
+  border:1px solid #34518a;
+}
+
+.balance-label{
+  color:#b3c3e9;
+  font-size:14px;
+}
+
+.balance-value{
+  font-size:38px;
+  font-weight:bold;
+  margin:14px 0;
+  overflow-wrap:anywhere;
+}
+
+.business-name{
+  color:#a9c2ff;
+  font-size:14px;
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  min-width:650px;
+  border-collapse:collapse;
+}
+
+th,td{
+  text-align:left;
+  padding:15px 10px;
+  border-bottom:1px solid #26334e;
+  font-size:13px;
+}
+
+th{
+  color:#929db4;
+}
+
+.empty{
+  text-align:center;
+  color:#929db4;
+  padding:25px;
+}
+
+.result{
+  background:#080d19;
+  color:#a9c2ff;
+  border-radius:9px;
+  padding:15px;
+  margin-top:15px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:13px;
+}
+
+.success{
+  color:#7de2a8;
+}
+
+.error{
+  color:#ff9292;
+}
+
+/* DEMO NOTICE */
+
+.demo-notice{
+  border:1px solid #725c2c;
+  background:#282214;
+  color:#f4c76a;
+  padding:13px;
+  border-radius:9px;
+  font-size:13px;
+  line-height:1.5;
+}
+
+footer{
+  text-align:center;
+  color:#65718a;
+  padding:25px;
+  font-size:12px;
+}
+
+@media(max-width:600px){
+
+  header{
+    padding:0 14px;
+  }
+
+  .logo{
+    font-size:21px;
+  }
+
+  .header-actions button{
+    padding:9px 10px;
+    font-size:12px;
+  }
+
+  .container{
+    padding:22px 14px;
+  }
+
+  .card{
+    padding:18px;
+  }
+
+  .balance-value{
+    font-size:31px;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">PayNova.</div>
+
+  <div class="header-actions">
+
+    <button class="back-button"
+      onclick="goDashboard()">
+      Dashboard
+    </button>
+
+    <button class="logout-button"
+      onclick="logout()">
+      Logout
+    </button>
+
+  </div>
+
+</header>
+
+
+<div class="container">
+
+  <!-- PAGE INTRO -->
+
+  <div class="welcome">
+
+    <h1>Merchant Balance</h1>
+
+    <p class="muted">
+      View your PayNova merchant balance and balance transactions.
+    </p>
+
+  </div>
+
+
+  <!-- BALANCE CARD -->
+
+  <div class="card balance-card">
+
+    <div class="balance-label">
+      Available Merchant Balance
+    </div>
+
+    <div class="balance-value" id="merchantBalance">
+      ₹0.00
+    </div>
+
+    <div class="business-name" id="balanceBusiness">
+      Loading merchant information...
+    </div>
+
+    <p class="muted" id="balanceCurrency">
+      Currency: INR
+    </p>
+
+    <button
+      class="action"
+      id="refreshBalanceButton"
+      onclick="loadBalance()">
+      Refresh Balance
+    </button>
+
+  </div>
+
+
+  <!-- BALANCE INFORMATION -->
+
+  <div class="card">
+
+    <h2 class="section-title">
+      Balance Information
+    </h2>
+
+    <p class="muted">
+      This information is retrieved from the PayNova backend.
+    </p>
+
+    <div id="balanceResult" class="result">
+      Waiting for balance information...
+    </div>
+
+  </div>
+
+
+  <!-- TRANSACTION HISTORY -->
+
+  <div class="card">
+
+    <h2 class="section-title">
+      Balance Transactions
+    </h2>
+
+    <p class="muted">
+      Review transactions recorded in your merchant balance.
+    </p>
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Amount</th>
+            <th>Type</th>
+            <th>Source</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody id="balanceTransactions">
+
+          <tr>
+            <td colspan="5" class="empty">
+              Loading balance transactions...
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+  <!-- DEMO INFORMATION -->
+
+  <div class="card">
+
+    <h2 class="section-title">
+      Account Information
+    </h2>
+
+    <div class="demo-notice">
+      PayNova is currently operating in development/demo mode.
+      The displayed balance represents backend-recorded balance
+      information and is not proof of real funds held in a bank
+      or payment-provider account.
+    </div>
+
+  </div>
+
+</div>
+
+
+<footer>
+  PayNova © 2026 | Merchant Balance
+</footer>
+
+
+<script>
+
+// ==================================
+// CONFIGURATION
+// ==================================
+
+const API_BASE = "";
+
+const token =
+  sessionStorage.getItem("paynova_access_token");
+
+
+// ==================================
+// GENERAL HELPERS
+// ==================================
+
+function formatINR(amount){
+
+  return "₹" + Number(amount || 0).toFixed(2);
+
+}
+
+
+function logout(){
+
+  sessionStorage.removeItem("paynova_access_token");
+
+  sessionStorage.removeItem("paynova_api_key");
+
+  window.location.href = "/";
+
+}
+
+
+function goDashboard(){
+
+  window.location.href = "/dashboard.html";
+
+}
+
+
+// ==================================
+// AUTHENTICATION
+// ==================================
+
+function checkAuthentication(){
+
+  if(!token){
+
+    window.location.href = "/";
+
+    return false;
+
+  }
+
+  return true;
+
+}
+
+
+// ==================================
+// API REQUEST
+// ==================================
+
+async function apiRequest(path,options={}){
+
+  const response = await fetch(
+    API_BASE + path,
+    options
+  );
+
+  const text = await response.text();
+
+  let data;
+
+  try{
+
+    data = JSON.parse(text);
+
+  }catch{
+
+    data = text;
+
+  }
+
+  if(!response.ok){
+
+    throw new Error(
+      typeof data === "object"
+        ? JSON.stringify(data)
+        : data
+    );
+
+  }
+
+  return data;
+
+}
+
+
+// ==================================
+// LOAD MERCHANT BALANCE
+// ==================================
+
+async function loadBalance(){
+
+  const result =
+    document.getElementById("balanceResult");
+
+  const button =
+    document.getElementById("refreshBalanceButton");
+
+  const transactionList =
+    document.getElementById("balanceTransactions");
+
+  result.textContent =
+    "Loading merchant balance...";
+
+  button.disabled = true;
+
+  button.textContent =
+    "Refreshing...";
+
+  try{
+
+    const data = await apiRequest("/balance/",{
+
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+
+    });
+
+
+    // BALANCE VALUE
+
+    document.getElementById("merchantBalance").textContent =
+      formatINR(data.balance_rupees);
+
+
+    // BUSINESS NAME
+
+    document.getElementById("balanceBusiness").textContent =
+      data.business_name || "Merchant Balance";
+
+
+    // CURRENCY
+
+    document.getElementById("balanceCurrency").textContent =
+      "Currency: " + (data.currency || "INR");
+
+
+    // TRANSACTION HISTORY
+
+    transactionList.innerHTML = "";
+
+    if(
+      !Array.isArray(data.transactions) ||
+      data.transactions.length === 0
+    ){
+
+      transactionList.innerHTML =
+        '<tr><td colspan="5" class="empty">No balance transactions yet.</td></tr>';
+
+    }else{
+
+      data.transactions.forEach(item=>{
+
+        const row = document.createElement("tr");
+
+        const values = [
+
+          item.description || "Transaction",
+
+          formatINR(item.amount_rupees),
+
+          item.type || "-",
+
+          item.source || "-",
+
+          item.created_at
+            ? new Date(item.created_at).toLocaleString()
+            : "-"
+
+        ];
+
+        values.forEach(value=>{
+
+          const cell = document.createElement("td");
+
+          cell.textContent = value;
+
+          row.appendChild(cell);
+
+        });
+
+        transactionList.appendChild(row);
+
+      });
+
+    }
+
+
+    // SUCCESS MESSAGE
+
+    result.className = "result success";
+
+    result.textContent =
+      "Balance loaded successfully.\n" +
+      "Mode: " + (data.mode || "Not specified");
+
+
+  }catch(error){
+
+    result.className = "result error";
+
+    result.textContent =
+      "Unable to load balance.\n" + error.message;
+
+    transactionList.innerHTML =
+      '<tr><td colspan="5" class="empty">Unable to load transactions.</td></tr>';
+
+  }finally{
+
+    button.disabled = false;
+
+    button.textContent =
+      "Refresh Balance";
+
+  }
+
+}
+
+
+// ==================================
+// START PAGE
+// ==================================
+
+async function startPage(){
+
+  if(!checkAuthentication()){
+    return;
+  }
+
+  await loadBalance();
+
+}
+
+startPage();
+
+</script>
+
+</body>
+</html>
+
