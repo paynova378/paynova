@@ -29,7 +29,7 @@ app.include_router(payments_router)
 app.include_router(api_keys_router)
 app.include_router(balance_router)
 app.include_router(bank_accounts_router)
-
+app.include_router(withdrawals_router)
 
 # Home page
 @app.get("/")
