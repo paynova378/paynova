@@ -1144,3 +1144,549 @@ async function createPayment(){
 // ==================================
 
 async function
+
+// CREATE PAYMENT SESSION
+async function createPaymentSession(){
+
+  const button =
+    document.getElementById("createSessionButton");
+
+  try{
+
+    if(!apiKey){
+      throw new Error("Generate an API key first.");
+    }
+
+    const amount =
+      Number(document.getElementById("sessionAmount").value);
+
+    if(!Number.isFinite(amount) || amount <= 0){
+      throw new Error("Enter a valid session amount greater than zero.");
+    }
+
+    const amountPaise = Math.round(amount * 100);
+
+    if(!Number.isSafeInteger(amountPaise) || amountPaise <= 0){
+      throw new Error("Enter a valid amount.");
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating Session...";
+
+    document.getElementById("sessionResult").textContent =
+      "Connecting to PayNova backend...";
+
+    document.getElementById("checkoutControls").hidden = true;
+
+    currentCheckoutUrl = "";
+
+    const data = await apiRequest("/payments/sessions",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json",
+        "X-API-Key":apiKey
+      },
+
+      body:JSON.stringify({
+        amount_paise:amountPaise,
+        currency:"INR"
+      })
+
+    });
+
+    if(!data.session_id || !data.checkout_path){
+      throw new Error(
+        "Session response is missing session_id or checkout_path."
+      );
+    }
+
+    currentCheckoutUrl = new URL(
+      data.checkout_path,
+      window.location.origin
+    ).href;
+
+    document.getElementById("checkoutLink").value =
+      currentCheckoutUrl;
+
+    document.getElementById("checkoutControls").hidden = false;
+
+    document.getElementById("sessionResult").textContent =
+      JSON.stringify({
+        session_id:data.session_id,
+        amount_paise:data.amount_paise,
+        amount_inr:"₹" + (data.amount_paise / 100).toFixed(2),
+        currency:data.currency,
+        status:data.status,
+        expires_at:data.expires_at,
+        checkout_url:currentCheckoutUrl
+      },null,2);
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("sessionResult").textContent =
+      "Error: " + error.message;
+
+    showResponse(error.message);
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "Create Payment Session";
+
+  }
+
+}
+
+
+// COPY CHECKOUT LINK
+async function copyCheckoutLink(){
+
+  if(!currentCheckoutUrl){
+    document.getElementById("sessionResult").textContent =
+      "Create a payment session first.";
+    return;
+  }
+
+  try{
+
+    await navigator.clipboard.writeText(currentCheckoutUrl);
+
+    document.getElementById("sessionResult").textContent +=
+      "\n\nCheckout link copied successfully.";
+
+  }catch{
+
+    document.getElementById("sessionResult").textContent +=
+      "\n\nClipboard unavailable.";
+
+  }
+
+}
+
+
+// OPEN CHECKOUT
+function openCheckout(){
+
+  if(!currentCheckoutUrl){
+    return;
+  }
+
+  window.open(
+    currentCheckoutUrl,
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+}
+
+
+// PAYMENT LOOKUP
+async function getPayment(){
+
+  try{
+
+    if(!apiKey){
+      throw new Error("Generate an API key first.");
+    }
+
+    const id =
+      document.getElementById("paymentIdInput").value.trim();
+
+    if(!id){
+      throw new Error("Enter a payment ID.");
+    }
+
+    const data = await apiRequest(
+      "/payments/" + encodeURIComponent(id),
+      {
+        headers:{
+          "X-API-Key":apiKey
+        }
+      }
+    );
+
+    document.getElementById("lookupResult").textContent =
+      JSON.stringify(data,null,2);
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("lookupResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// MERCHANT BALANCE
+// ==================================
+
+async function loadBalance(){
+
+  const result =
+    document.getElementById("balanceResult");
+
+  result.textContent = "Loading balance...";
+
+  try{
+
+    const data = await apiRequest("/balance/",{
+      headers:merchantHeaders()
+    });
+
+    document.getElementById("merchantBalance").textContent =
+      "₹" + Number(data.balance_rupees || 0).toFixed(2);
+
+    document.getElementById("balanceBusiness").textContent =
+      data.business_name || "Merchant Balance";
+
+    document.getElementById("balanceCurrency").textContent =
+      "Currency: " + (data.currency || "INR");
+
+    const list =
+      document.getElementById("balanceTransactions");
+
+    list.innerHTML = "";
+
+    if(!data.transactions || data.transactions.length === 0){
+
+      list.innerHTML =
+        '<tr><td colspan="5" class="empty">No balance transactions yet.</td></tr>';
+
+    }else{
+
+      data.transactions.forEach(item=>{
+
+        const row = document.createElement("tr");
+
+        [
+          item.description || "Transaction",
+          "₹" + Number(item.amount_rupees).toFixed(2),
+          item.type,
+          item.source,
+          item.created_at
+            ? new Date(item.created_at).toLocaleString()
+            : ""
+        ].forEach(value=>{
+
+          const cell = document.createElement("td");
+          cell.textContent = value ?? "";
+          row.appendChild(cell);
+
+        });
+
+        list.appendChild(row);
+
+      });
+
+    }
+
+    result.textContent =
+      "Balance loaded successfully. Mode: " + data.mode;
+
+    showResponse(data);
+
+  }catch(error){
+
+    result.textContent = "Balance error: " + error.message;
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// LOAD BANK ACCOUNTS
+// ==================================
+
+async function loadBankAccounts(){
+
+  const list =
+    document.getElementById("bankAccountList");
+
+  const result =
+    document.getElementById("bankResult");
+
+  list.textContent = "Loading bank accounts...";
+
+  try{
+
+    const data = await apiRequest("/bank-accounts/",{
+      headers:merchantHeaders()
+    });
+
+    list.innerHTML = "";
+
+    if(!data.accounts || data.accounts.length === 0){
+
+      list.textContent = "No bank accounts added yet.";
+
+    }else{
+
+      data.accounts.forEach(account=>{
+
+        const card = document.createElement("div");
+        card.className = "bank-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = account.bank_name;
+
+        const details = document.createElement("p");
+
+        details.textContent =
+          "Account Holder: " + account.account_holder_name +
+          "\nAccount ending: " + account.account_last4 +
+          "\nIFSC: " + account.ifsc_code +
+          "\nVerification: " + account.verification_status +
+          "\nPrimary Account: " +
+          (account.is_primary ? "Yes" : "No");
+
+        card.appendChild(heading);
+        card.appendChild(details);
+
+        list.appendChild(card);
+
+      });
+
+    }
+
+    result.textContent =
+      "Bank accounts loaded successfully. Mode: " + data.mode;
+
+    showResponse(data);
+
+  }catch(error){
+
+    list.textContent = "Unable to load bank accounts.";
+
+    result.textContent =
+      "Bank account error: " + error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// ADD BANK ACCOUNT
+// ==================================
+
+async function addBankAccount(){
+
+  const button =
+    document.getElementById("addBankButton");
+
+  try{
+
+    const payload = {
+
+      bank_name:
+        document.getElementById("bankName").value.trim(),
+
+      account_holder_name:
+        document.getElementById("accountHolder").value.trim(),
+
+      account_last4:
+        document.getElementById("accountLast4").value.trim(),
+
+      ifsc_code:
+        document.getElementById("ifscCode").value.trim().toUpperCase()
+
+    };
+
+    if(payload.bank_name.length < 2){
+      throw new Error("Enter a valid bank name.");
+    }
+
+    if(payload.account_holder_name.length < 2){
+      throw new Error("Enter a valid account holder name.");
+    }
+
+    if(!/^[0-9]{4}$/.test(payload.account_last4)){
+      throw new Error("Enter exactly the last 4 account digits.");
+    }
+
+    if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(payload.ifsc_code)){
+      throw new Error("Enter a valid IFSC code.");
+    }
+
+    button.disabled = true;
+    button.textContent = "Adding Account...";
+
+    const data = await apiRequest("/bank-accounts/",{
+
+      method:"POST",
+
+      headers:merchantHeaders({
+        "Content-Type":"application/json"
+      }),
+
+      body:JSON.stringify(payload)
+
+    });
+
+    document.getElementById("bankResult").textContent =
+      JSON.stringify(data,null,2);
+
+    document.getElementById("bankName").value = "";
+    document.getElementById("accountHolder").value = "";
+    document.getElementById("accountLast4").value = "";
+    document.getElementById("ifscCode").value = "";
+
+    showResponse(data);
+
+    await loadBankAccounts();
+
+  }catch(error){
+
+    document.getElementById("bankResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "Add Bank Account";
+
+  }
+
+}
+
+
+// ==================================
+// WITHDRAWAL HISTORY
+// ==================================
+
+async function loadWithdrawals(){
+
+  const list =
+    document.getElementById("withdrawalList");
+
+  const result =
+    document.getElementById("withdrawalResult");
+
+  result.textContent = "Loading withdrawal history...";
+
+  try{
+
+    const data = await apiRequest("/withdrawals/",{
+      headers:merchantHeaders()
+    });
+
+    list.innerHTML = "";
+
+    if(!data.withdrawals || data.withdrawals.length === 0){
+
+      list.innerHTML =
+        '<tr><td colspan="5" class="empty">No withdrawals yet.</td></tr>';
+
+    }else{
+
+      data.withdrawals.forEach(item=>{
+
+        const row = document.createElement("tr");
+
+        [
+          item.withdrawal_id,
+          item.bank_account_id,
+          "₹" + Number(item.amount_rupees).toFixed(2),
+          item.status,
+          item.created_at
+            ? new Date(item.created_at).toLocaleString()
+            : ""
+        ].forEach(value=>{
+
+          const cell = document.createElement("td");
+          cell.textContent = value ?? "";
+          row.appendChild(cell);
+
+        });
+
+        list.appendChild(row);
+
+      });
+
+    }
+
+    result.textContent =
+      "Withdrawal history loaded successfully." +
+      "\nMode: " + data.mode +
+      "\nWithdrawals enabled: " + data.withdrawals_enabled;
+
+    showResponse(data);
+
+  }catch(error){
+
+    result.textContent =
+      "Withdrawal error: " + error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// LOGOUT
+// ==================================
+
+function logout(){
+
+  sessionStorage.removeItem("paynova_access_token");
+  sessionStorage.removeItem("paynova_api_key");
+
+  window.location.href = "/";
+
+}
+
+
+// ==================================
+// START DASHBOARD
+// ==================================
+
+async function startDashboard(){
+
+  if(!token){
+    window.location.href = "/";
+    return;
+  }
+
+  if(apiKey){
+
+    document.getElementById("apiKeyDisplay").value =
+      apiKey;
+
+  }
+
+  loadHistory();
+
+  await verifyAccount();
+
+  await Promise.all([
+    loadBalance(),
+    loadBankAccounts(),
+    loadWithdrawals()
+  ]);
+
+}
+
+startDashboard();
+
+</script>
+
+</body>
+</html>
