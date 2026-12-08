@@ -1,1 +1,525 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayNova | Withdrawals</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#0D1524;
+  --panel:#172235;
+  --panel2:#202F45;
+  --blue:#2563EB;
+  --text:#F8FAFC;
+  --muted:#94A3B8;
+  --border:#2D3B50;
+  --green:#22C55E;
+  --yellow:#FACC15;
+}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 5%;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+  color:#60A5FA;
+}
+
+.container{
+  width:90%;
+  max-width:900px;
+  margin:35px auto;
+}
+
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:25px;
+}
+
+h1{margin:0;font-size:27px}
+.subtitle{color:var(--muted);margin-top:8px}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:23px;
+  margin-bottom:22px;
+}
+
+h2{
+  font-size:19px;
+  margin:0 0 18px;
+}
+
+button{
+  border:0;
+  border-radius:8px;
+  padding:12px 17px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.secondary{
+  background:var(--panel2);
+  color:white;
+  border:1px solid var(--border);
+}
+
+.disabled-button{
+  background:#334155;
+  color:#94A3B8;
+  cursor:not-allowed;
+}
+
+.balance-card{
+  background:linear-gradient(135deg,#1D4ED8,#172554);
+  border-radius:13px;
+  padding:24px;
+  margin-bottom:22px;
+}
+
+.balance-label{
+  color:#DBEAFE;
+  font-size:14px;
+}
+
+.balance-value{
+  font-size:34px;
+  font-weight:bold;
+  margin-top:12px;
+}
+
+.notice{
+  background:#332B16;
+  border:1px solid #66521A;
+  color:#FDE68A;
+  padding:15px;
+  border-radius:10px;
+  line-height:1.6;
+  font-size:14px;
+  margin-bottom:22px;
+}
+
+.bank-card{
+  background:#101B2D;
+  border:1px solid var(--border);
+  padding:17px;
+  border-radius:10px;
+  margin-top:12px;
+}
+
+.bank-name{
+  font-weight:bold;
+  font-size:16px;
+}
+
+.detail{
+  color:var(--muted);
+  font-size:14px;
+  margin-top:8px;
+}
+
+.status{
+  display:inline-block;
+  margin-top:12px;
+  background:#3B2F13;
+  color:var(--yellow);
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+}
+
+.transaction{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  background:#101B2D;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px;
+  margin-top:12px;
+}
+
+.transaction-amount{
+  font-weight:bold;
+  font-size:16px;
+}
+
+.transaction-date{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:7px;
+}
+
+.empty{
+  text-align:center;
+  padding:25px 10px;
+  color:var(--muted);
+}
+
+.error{color:#F87171}
+.muted{color:var(--muted)}
+
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:18px;
+}
+
+@media(max-width:600px){
+  header{padding:16px 5%}
+  .container{margin:25px auto}
+  .panel{padding:18px}
+  h1{font-size:23px}
+  .balance-value{font-size:29px}
+  .transaction{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PayNova</div>
+  <button class="secondary" onclick="goDashboard()">
+    Dashboard
+  </button>
+</header>
+
+<main class="container">
+
+  <div class="top">
+    <div>
+      <h1>Withdrawals</h1>
+      <div class="subtitle">
+        Manage and view your demo withdrawal activity.
+      </div>
+    </div>
+  </div>
+
+  <section class="balance-card">
+    <div class="balance-label">Current Demo Balance</div>
+    <div class="balance-value" id="balanceValue">₹0.00</div>
+    <div class="balance-label" style="margin-top:10px">
+      Based on recorded ledger transactions
+    </div>
+  </section>
+
+  <div class="notice">
+    <strong>Demo Mode:</strong> Withdrawals are currently disabled.
+    No money will be transferred to a bank account.
+    The balance shown here is a demonstration ledger balance,
+    not proof of available funds.
+  </div>
+
+  <section class="panel">
+    <h2>Withdrawal Status</h2>
+
+    <p class="muted">
+      PayNova withdrawal processing is not enabled in this demo.
+    </p>
+
+    <button class="disabled-button" disabled>
+      Withdrawals Disabled
+    </button>
+  </section>
+
+  <section class="panel">
+    <h2>Saved Bank Accounts</h2>
+
+    <div id="bankAccounts">
+      <div class="empty">Loading bank accounts...</div>
+    </div>
+
+    <div class="actions">
+      <button class="secondary" onclick="goBankAccounts()">
+        Manage Bank Accounts
+      </button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Withdrawal History</h2>
+
+    <div id="withdrawalHistory">
+      <div class="empty">Loading withdrawal history...</div>
+    </div>
+
+    <div class="actions">
+      <button class="secondary" onclick="loadPageData()">
+        Refresh Data
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const API_BASE = "";
+const token = sessionStorage.getItem("paynova_access_token");
+
+const $ = id => document.getElementById(id);
+
+function goDashboard(){
+  window.location.href = "/dashboard.html";
+}
+
+function goBankAccounts(){
+  window.location.href = "/bank-accounts.html";
+}
+
+function authHeaders(){
+  return {
+    "Authorization":"Bearer " + token,
+    "Content-Type":"application/json"
+  };
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function formatRupees(amount){
+  const value = Number(amount);
+
+  if(!Number.isFinite(value)){
+    return "₹0.00";
+  }
+
+  return "₹" + value.toLocaleString("en-IN",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function formatDate(value){
+
+  if(!value) return "Date unavailable";
+
+  const date = new Date(value);
+
+  if(Number.isNaN(date.getTime())){
+    return "Date unavailable";
+  }
+
+  return date.toLocaleString("en-IN");
+}
+
+async function fetchAPI(endpoint){
+
+  const response = await fetch(
+    API_BASE + endpoint,
+    {
+      method:"GET",
+      headers:authHeaders()
+    }
+  );
+
+  if(response.status === 401){
+    sessionStorage.removeItem("paynova_access_token");
+    window.location.href = "/";
+    throw new Error("Session expired");
+  }
+
+  const data = await response.json();
+
+  if(!response.ok){
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "Unable to load " + endpoint
+    );
+  }
+
+  return data;
+}
+
+async function loadBalance(){
+
+  try{
+
+    const data = await fetchAPI("/balance/");
+
+    $("balanceValue").textContent =
+      formatRupees(data.balance_rupees);
+
+  }catch(error){
+
+    $("balanceValue").textContent = "Unavailable";
+
+  }
+}
+
+async function loadBankAccounts(){
+
+  const container = $("bankAccounts");
+
+  try{
+
+    const data = await fetchAPI("/bank-accounts/");
+    const accounts = data.accounts || [];
+
+    if(accounts.length === 0){
+
+      container.innerHTML =
+        '<div class="empty">No bank accounts saved yet.</div>';
+
+      return;
+    }
+
+    container.innerHTML = accounts.map(account=>{
+
+      return `
+        <div class="bank-card">
+
+          <div class="bank-name">
+            ${escapeHTML(account.bank_name)}
+          </div>
+
+          <div class="detail">
+            Account Holder:
+            ${escapeHTML(account.account_holder_name)}
+          </div>
+
+          <div class="detail">
+            Account:
+            •••• ${escapeHTML(account.account_last4)}
+          </div>
+
+          <div class="detail">
+            IFSC:
+            ${escapeHTML(account.ifsc_code)}
+          </div>
+
+          <div class="status">
+            ${escapeHTML(account.verification_status || "pending")}
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+
+  }catch(error){
+
+    container.innerHTML =
+      '<div class="empty error">' +
+      escapeHTML(error.message) +
+      '</div>';
+
+  }
+}
+
+async function loadWithdrawals(){
+
+  const container = $("withdrawalHistory");
+
+  try{
+
+    const data = await fetchAPI("/withdrawals/");
+    const withdrawals = data.withdrawals || [];
+
+    if(withdrawals.length === 0){
+
+      container.innerHTML =
+        '<div class="empty">No withdrawal records yet.</div>';
+
+      return;
+    }
+
+    container.innerHTML = withdrawals.map(item=>{
+
+      return `
+        <div class="transaction">
+
+          <div>
+            <div class="transaction-amount">
+              ${formatRupees(item.amount_rupees)}
+            </div>
+
+            <div class="transaction-date">
+              ${escapeHTML(formatDate(item.created_at))}
+            </div>
+
+            <div class="transaction-date">
+              Withdrawal ID:
+              ${escapeHTML(item.withdrawal_id)}
+            </div>
+          </div>
+
+          <div class="status">
+            ${escapeHTML(item.status)}
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+
+  }catch(error){
+
+    container.innerHTML =
+      '<div class="empty error">' +
+      escapeHTML(error.message) +
+      '</div>';
+
+  }
+}
+
+async function loadPageData(){
+
+  if(!token){
+    window.location.href = "/";
+    return;
+  }
+
+  await Promise.all([
+    loadBalance(),
+    loadBankAccounts(),
+    loadWithdrawals()
+  ]);
+
+}
+
+if(!token){
+  window.location.href = "/";
+}else{
+  loadPageData();
+}
+</script>
+
+</body>
+</html>
+
