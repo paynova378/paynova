@@ -221,6 +221,7 @@ class Withdrawal(Base):
 
     merchant = relationship("Merchant")
     bank_account = relationship("MerchantBankAccount")
+    
     class MerchantSubscription(Base):
     __tablename__ = "merchant_subscriptions"
 
@@ -254,6 +255,41 @@ class Withdrawal(Base):
         DateTime(timezone=True),
         nullable=True
     )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
+
+class BillingRecord(Base):
+    __tablename__ = "billing_records"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    amount_paise = Column(Integer, nullable=False)
+
+    billing_type = Column(
+        String(30),
+        nullable=False
+    )
+
+    status = Column(
+        String(30),
+        default="pending",
+        nullable=False
+    )
+
+    description = Column(String(255), nullable=True)
 
     created_at = Column(
         DateTime(timezone=True),
