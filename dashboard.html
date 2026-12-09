@@ -1,1 +1,1132 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayNova | Merchant Dashboard</title>
+
+<style>
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  background:#0b1020;
+  color:#f4f6ff;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  min-height:75px;
+  padding:0 6%;
+  background:#121a30;
+  border-bottom:1px solid #26334e;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:bold;
+  color:#6d91ff;
+}
+
+header button{
+  background:#26334e;
+  color:white;
+  border:0;
+  padding:11px 18px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:30px 20px;
+}
+
+.welcome{margin-bottom:25px}
+.welcome h1{margin-bottom:8px}
+
+.muted{
+  color:#929db4;
+  font-size:14px;
+  line-height:1.5;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:18px;
+  margin-bottom:25px;
+}
+
+.card{
+  background:#121a30;
+  border:1px solid #26334e;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:20px;
+}
+
+.stat-value{
+  font-size:27px;
+  font-weight:bold;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+
+.section-title{
+  margin-top:0;
+  font-size:19px;
+}
+
+input{
+  width:100%;
+  padding:13px;
+  margin:10px 0;
+  background:#0b1020;
+  border:1px solid #34425f;
+  color:white;
+  border-radius:8px;
+  outline:none;
+}
+
+button.action{
+  padding:12px 18px;
+  background:#3868f5;
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  margin:5px 5px 5px 0;
+}
+
+button.secondary{background:#26334e}
+
+button:hover{opacity:.88}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+.result{
+  background:#080d19;
+  padding:15px;
+  border-radius:9px;
+  margin-top:15px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  color:#a9c2ff;
+  font-size:13px;
+}
+
+.status{
+  color:#f4c76a;
+  font-weight:bold;
+}
+
+.success{color:#7de2a8}
+.error{color:#ff9292}
+
+.table-wrap{overflow-x:auto}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+
+th,td{
+  text-align:left;
+  padding:15px 10px;
+  border-bottom:1px solid #26334e;
+  font-size:13px;
+}
+
+th{color:#929db4}
+
+.empty{
+  text-align:center;
+  color:#929db4;
+  padding:25px;
+}
+
+.service-buttons{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+}
+
+.service-buttons button{
+  width:100%;
+  min-height:48px;
+  margin:0;
+}
+
+/* SUBSCRIPTION SECTION */
+
+.subscription-card{
+  border:1px solid #4265c9;
+  background:linear-gradient(135deg,#172447,#121a30);
+}
+
+.subscription-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.plan-badge{
+  background:#263b70;
+  color:#a9c2ff;
+  padding:7px 13px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.plan-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+  margin:20px 0;
+}
+
+.plan-box{
+  background:#0b1020;
+  border:1px solid #26334e;
+  padding:17px;
+  border-radius:10px;
+}
+
+.plan-box h3{
+  margin:0 0 10px;
+  color:#a9c2ff;
+}
+
+.plan-price{
+  font-size:24px;
+  font-weight:bold;
+  margin:8px 0;
+}
+
+.subscription-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.bank-card{
+  background:#080d19;
+  padding:16px;
+  border-radius:10px;
+  border:1px solid #26334e;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+
+.bank-card h3{
+  margin-top:0;
+  color:#a9c2ff;
+}
+
+.bank-card p{
+  color:#929db4;
+  font-size:13px;
+  line-height:1.7;
+}
+
+.demo-notice{
+  border:1px solid #725c2c;
+  background:#282214;
+  color:#f4c76a;
+  padding:13px;
+  border-radius:9px;
+  font-size:13px;
+  line-height:1.5;
+  margin:15px 0;
+}
+
+footer{
+  text-align:center;
+  color:#65718a;
+  padding:25px;
+  font-size:12px;
+}
+
+@media(max-width:600px){
+  header{padding:0 18px}
+  .container{padding:22px 14px}
+  .card{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PayNova.</div>
+  <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+  <!-- WELCOME -->
+
+  <div class="welcome">
+    <h1>Merchant Dashboard</h1>
+
+    <p class="muted">
+      Manage your PayNova account and payment sessions.
+    </p>
+
+    <p id="accountStatus" class="status">
+      Checking account...
+    </p>
+
+    <p id="merchantEmail" class="muted"></p>
+  </div>
+
+  <!-- MERCHANT SERVICES -->
+
+  <div class="card">
+    <h2 class="section-title">Merchant Services</h2>
+
+    <p class="muted">
+      Manage your balance, bank accounts and withdrawals.
+    </p>
+
+    <div class="service-buttons">
+
+      <button class="action"
+        onclick="window.location.href='/balance.html'">
+        Check Balance
+      </button>
+
+      <button class="action"
+        onclick="window.location.href='/bank-accounts.html'">
+        Add Bank Account
+      </button>
+
+      <button class="action"
+        onclick="window.location.href='/withdrawals.html'">
+        Withdrawals
+      </button>
+
+    </div>
+  </div>
+
+  <!-- SUBSCRIPTION AND PLANS -->
+
+  <div class="card subscription-card">
+
+    <div class="subscription-header">
+      <h2 class="section-title">Subscription & Plans</h2>
+      <span class="plan-badge">PAYNOVA PLANS</span>
+    </div>
+
+    <p class="muted">
+      Choose a subscription that suits your business
+      and manage your PayNova membership.
+    </p>
+
+    <div class="plan-grid">
+
+      <div class="plan-box">
+        <h3>Starter</h3>
+        <div class="plan-price">₹49</div>
+        <p class="muted">Per month</p>
+      </div>
+
+      <div class="plan-box">
+        <h3>Growth</h3>
+        <div class="plan-price">₹99</div>
+        <p class="muted">Per month</p>
+      </div>
+
+      <div class="plan-box">
+        <h3>Business</h3>
+        <div class="plan-price">₹299</div>
+        <p class="muted">Per month</p>
+      </div>
+
+    </div>
+
+    <div class="subscription-actions">
+
+      <button class="action"
+        onclick="openSubscription()">
+        Select / Change Plan
+      </button>
+
+      <button class="action secondary"
+        onclick="openSubscription()">
+        Manage Subscription
+      </button>
+
+    </div>
+
+    <p class="muted">
+      View plan details and choose your subscription.
+    </p>
+
+  </div>
+
+  <!-- STATISTICS -->
+
+  <div class="stats">
+
+    <div class="card">
+      <div class="muted">Total Transactions</div>
+      <div class="stat-value" id="totalTransactions">0</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Successful Payments</div>
+      <div class="stat-value" id="successfulPayments">0</div>
+    </div>
+
+    <div class="card">
+      <div class="muted">Test Payment Records</div>
+      <div class="stat-value" id="testPayments">0</div>
+    </div>
+
+  </div>
+
+  <!-- ACCOUNT VERIFICATION -->
+
+  <div class="card">
+
+    <h2 class="section-title">Account Verification</h2>
+
+    <p class="muted">
+      Check your authenticated merchant account.
+    </p>
+
+    <button class="action" onclick="verifyAccount()">
+      Verify My Account
+    </button>
+
+    <div id="accountResult" class="result">
+      Account information will appear here.
+    </div>
+
+  </div>
+
+  <!-- API KEY MANAGEMENT -->
+
+  <div class="card">
+
+    <h2 class="section-title">API Key Management</h2>
+
+    <p class="muted">
+      Generate an API key to authenticate payment requests.
+    </p>
+
+    <button class="action" onclick="generateKey()">
+      Generate API Key
+    </button>
+
+    <button class="action secondary" onclick="copyKey()">
+      Copy API Key
+    </button>
+
+    <input
+      id="apiKeyDisplay"
+      type="password"
+      placeholder="Your API key will appear here"
+      readonly
+    >
+
+    <div class="muted">
+      Keep API keys private. Never publish secret keys.
+    </div>
+
+    <div id="keyResult" class="result">
+      API key information will appear here.
+    </div>
+
+  </div>
+
+  <!-- TEST PAYMENT -->
+
+  <div class="card">
+
+    <h2 class="section-title">Create Test Payment</h2>
+
+    <p class="muted">
+      Create a simulated payment record in PayNova.
+      This does not collect money.
+    </p>
+
+    <label for="amount">Amount (INR)</label>
+
+    <input
+      id="amount"
+      type="number"
+      min="0.01"
+      step="0.01"
+      placeholder="Enter amount, e.g. 10"
+    >
+
+    <button class="action" onclick="createPayment()">
+      Create Test Payment
+    </button>
+
+    <div id="paymentResult" class="result">
+      Your payment response will appear here.
+    </div>
+
+  </div>
+
+  <!-- PAYMENT SESSION -->
+
+  <div class="card">
+
+    <h2 class="section-title">
+      Create Payment Session
+    </h2>
+
+    <p class="muted">
+      Generate a checkout session with a five-minute expiry.
+      The checkout currently operates in demo mode.
+    </p>
+
+    <label for="sessionAmount">Session Amount (INR)</label>
+
+    <input
+      id="sessionAmount"
+      type="number"
+      min="0.01"
+      step="0.01"
+      placeholder="Enter session amount, e.g. 499"
+    >
+
+    <button
+      class="action"
+      id="createSessionButton"
+      onclick="createPaymentSession()"
+    >
+      Create Payment Session
+    </button>
+
+    <div id="sessionResult" class="result">
+      Your payment session information will appear here.
+    </div>
+
+    <div id="checkoutControls" hidden>
+
+      <p class="muted">Generated Checkout Link</p>
+
+      <input
+        id="checkoutLink"
+        type="text"
+        readonly
+        placeholder="Checkout link will appear here"
+      >
+
+      <button class="action" onclick="copyCheckoutLink()">
+        Copy Checkout Link
+      </button>
+
+      <button class="action secondary" onclick="openCheckout()">
+        Open Checkout
+      </button>
+
+    </div>
+
+    <p class="muted">
+      Session expiry: 5 minutes.
+      Demo sessions do not collect or transfer money.
+    </p>
+
+  </div>
+
+  <!-- PAYMENT LOOKUP -->
+
+  <div class="card">
+
+    <h2 class="section-title">Payment Lookup</h2>
+
+    <p class="muted">
+      Retrieve a payment using its payment ID.
+    </p>
+
+    <input
+      id="paymentIdInput"
+      placeholder="Enter Payment ID"
+    >
+
+    <button class="action" onclick="getPayment()">
+      Get Payment Details
+    </button>
+
+    <div id="lookupResult" class="result">
+      Payment details will appear here.
+    </div>
+
+  </div>
+
+  <!-- TRANSACTION HISTORY -->
+
+  <div class="card">
+
+    <h2 class="section-title">Transaction History</h2>
+
+    <p class="muted">
+      Test payment records saved in this browser.
+    </p>
+
+    <div class="table-wrap">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Payment ID</th>
+            <th>Amount</th>
+            <th>Currency</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="transactionList">
+          <tr>
+            <td colspan="4" class="empty">
+              No transactions yet.
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <button class="action secondary" onclick="loadHistory()">
+      Refresh History
+    </button>
+
+  </div>
+
+  <!-- API RESPONSE -->
+
+  <div class="card">
+
+    <h2 class="section-title">API Response</h2>
+
+    <pre id="apiResponse" class="result">Waiting for an API request...</pre>
+
+  </div>
+
+  <p class="muted">
+    Development mode: PayNova currently creates and retrieves
+    test payment records and demo checkout sessions.
+    No real money is collected or transferred.
+  </p>
+
+</div>
+
+<footer>
+  PayNova © 2026 | Merchant Dashboard
+</footer>
+
+<script>
+
+// ==================================
+// CONFIGURATION
+// ==================================
+
+const API_BASE = "";
+
+const token =
+  sessionStorage.getItem("paynova_access_token");
+
+let apiKey =
+  sessionStorage.getItem("paynova_api_key");
+
+let currentCheckoutUrl = "";
+
+
+// ==================================
+// SUBSCRIPTION NAVIGATION
+// ==================================
+
+function openSubscription(){
+
+  window.location.href = "/subscription.html";
+
+}
+
+
+// ==================================
+// GENERAL HELPERS
+// ==================================
+
+function showResponse(data){
+
+  const element = document.getElementById("apiResponse");
+
+  if(!element) return;
+
+  element.textContent =
+    typeof data === "string"
+      ? data
+      : JSON.stringify(data,null,2);
+
+}
+
+
+function formatINR(amount){
+
+  return "₹" + Number(amount || 0).toFixed(2);
+
+}
+
+
+function escapeHTML(value){
+
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+
+}
+
+
+// ==================================
+// TRANSACTION HISTORY
+// ==================================
+
+function getHistory(){
+
+  try{
+
+    return JSON.parse(
+      localStorage.getItem("paynova_transactions") || "[]"
+    );
+
+  }catch{
+
+    return [];
+
+  }
+
+}
+
+
+function saveHistory(history){
+
+  localStorage.setItem(
+    "paynova_transactions",
+    JSON.stringify(history)
+  );
+
+}
+
+
+function loadHistory(){
+
+  const history = getHistory();
+
+  const list =
+    document.getElementById("transactionList");
+
+  if(!list) return;
+
+  document.getElementById("totalTransactions").textContent =
+    history.length;
+
+  document.getElementById("testPayments").textContent =
+    history.length;
+
+  document.getElementById("successfulPayments").textContent =
+    history.filter(item => item.status === "paid").length;
+
+  if(history.length === 0){
+
+    list.innerHTML =
+      '<tr><td colspan="4" class="empty">No transactions yet.</td></tr>';
+
+    return;
+
+  }
+
+  list.innerHTML = "";
+
+  history.slice().reverse().forEach(item => {
+
+    const row = document.createElement("tr");
+
+    [
+      item.payment_id,
+      formatINR(item.amount_paise / 100),
+      item.currency,
+      item.status
+    ].forEach(value => {
+
+      const cell = document.createElement("td");
+
+      cell.textContent = value ?? "";
+
+      row.appendChild(cell);
+
+    });
+
+    list.appendChild(row);
+
+  });
+
+}
+
+
+// ==================================
+// API REQUEST
+// ==================================
+
+async function apiRequest(path,options={}){
+
+  const response = await fetch(
+    API_BASE + path,
+    options
+  );
+
+  const text = await response.text();
+
+  let data;
+
+  try{
+
+    data = JSON.parse(text);
+
+  }catch{
+
+    data = text;
+
+  }
+
+  if(!response.ok){
+
+    throw new Error(
+      typeof data === "object"
+        ? JSON.stringify(data)
+        : data
+    );
+
+  }
+
+  return data;
+
+}
+
+
+// ==================================
+// AUTHENTICATED MERCHANT HEADERS
+// ==================================
+
+function merchantHeaders(extra={}){
+
+  return {
+    "Authorization":"Bearer " + token,
+    ...extra
+  };
+
+}
+
+
+// ==================================
+// ACCOUNT VERIFICATION
+// ==================================
+
+async function verifyAccount(){
+
+  try{
+
+    const data = await apiRequest("/auth/me",{
+
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+
+    });
+
+    document.getElementById("accountStatus").textContent =
+      "Account authenticated";
+
+    document.getElementById("accountStatus").className =
+      "status success";
+
+    document.getElementById("accountResult").textContent =
+      JSON.stringify(data,null,2);
+
+    document.getElementById("merchantEmail").textContent =
+      data.email || data.business_name || "Merchant account";
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("accountStatus").textContent =
+      "Account verification failed";
+
+    document.getElementById("accountStatus").className =
+      "status error";
+
+    document.getElementById("accountResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// GENERATE API KEY
+// ==================================
+
+async function generateKey(){
+
+  try{
+
+    const data = await apiRequest("/api-keys/generate",{
+
+      method:"POST",
+
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+
+    });
+
+    if(!data.api_key){
+
+      throw new Error(
+        "API response did not contain an api_key field."
+      );
+
+    }
+
+    apiKey = data.api_key;
+
+    sessionStorage.setItem(
+      "paynova_api_key",
+      apiKey
+    );
+
+    document.getElementById("apiKeyDisplay").value =
+      apiKey;
+
+    document.getElementById("keyResult").textContent =
+      "API key generated successfully.";
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("keyResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// COPY API KEY
+// ==================================
+
+async function copyKey(){
+
+  if(!apiKey){
+
+    document.getElementById("keyResult").textContent =
+      "Generate an API key first.";
+
+    return;
+
+  }
+
+  try{
+
+    await navigator.clipboard.writeText(apiKey);
+
+    document.getElementById("keyResult").textContent =
+      "API key copied.";
+
+  }catch{
+
+    document.getElementById("keyResult").textContent =
+      "Clipboard unavailable.";
+
+  }
+
+}
+
+
+// ==================================
+// CREATE TEST PAYMENT
+// ==================================
+
+async function createPayment(){
+
+  try{
+
+    if(!apiKey){
+
+      throw new Error("Generate an API key first.");
+
+    }
+
+    const amount =
+      Number(document.getElementById("amount").value);
+
+    if(!Number.isFinite(amount) || amount <= 0){
+
+      throw new Error(
+        "Enter a valid amount greater than zero."
+      );
+
+    }
+
+    const amountPaise = Math.round(amount * 100);
+
+    if(!Number.isSafeInteger(amountPaise) || amountPaise <= 0){
+
+      throw new Error("Enter a valid amount.");
+
+    }
+
+    const data = await apiRequest("/payments/create",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json",
+        "X-API-Key":apiKey
+      },
+
+      body:JSON.stringify({
+        amount_paise:amountPaise,
+        currency:"INR"
+      })
+
+    });
+
+    document.getElementById("paymentResult").textContent =
+      JSON.stringify(data,null,2);
+
+    if(data.payment_id){
+
+      const history = getHistory();
+
+      history.push({
+        payment_id:data.payment_id,
+        amount_paise:data.amount_paise,
+        currency:data.currency,
+        status:data.status
+      });
+
+      saveHistory(history);
+
+      document.getElementById("paymentIdInput").value =
+        data.payment_id;
+
+      loadHistory();
+
+    }
+
+    showResponse(data);
+
+  }catch(error){
+
+    document.getElementById("paymentResult").textContent =
+      error.message;
+
+    showResponse(error.message);
+
+  }
+
+}
+
+
+// ==================================
+// CREATE PAYMENT SESSION
+// ==================================
+
+async function createPaymentSession(){
+
+  const button =
+    document.getElementById("createSessionButton");
+
+  try{
+
+    if(!apiKey){
+      throw new Error("Generate an API key first.");
+    }
+
+    const amount =
+      Number(document.getElementById("sessionAmount").value);
+
+    if(!Number.isFinite(amount) || amount <= 0){
+      throw new Error("Enter a valid session amount greater than zero.");
+    }
+
+    const amountPaise = Math.round(amount * 100);
+
+    if(!Number.isSafeInteger(amountPaise) || amountPaise <= 0){
+      throw new Error("Enter a valid amount.");
+    }
+
+    button.disabled = true;
+    button.textContent = "Creating Session...";
+
+    document.getElementById("sessionResult").textContent =
+      "Connecting to PayNova backend...";
+
+    document.getElementById("checkoutControls").hidden = true;
+
+    currentCheckoutUrl = "";
+
+    const data = await apiRequest("/payments/sessions",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json",
+        "X-API-Key":apiKey
+      },
+
+      body:JSON.stringify({
+        amount_paise:amountPaise,
+        currency:"INR"
+      })
+
+    });
+
+    if(!data.session_id || !data.checkout_path){
+      throw new Error(
+        "Session response is missing session_id or checkout_path."
+      );
+    }
+
+    currentCheckoutUrl = new URL(
+      data.checkout_path,
+      window.location.origin
+    ).href;
+
+    document.getElementById("checkoutLink").value =
+      currentCheckoutUrl;
+
+    document.getElementById("checkoutControls").hidden = false;
+
+  
