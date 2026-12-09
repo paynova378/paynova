@@ -221,4 +221,44 @@ class Withdrawal(Base):
 
     merchant = relationship("Merchant")
     bank_account = relationship("MerchantBankAccount")
-    
+    class MerchantSubscription(Base):
+    __tablename__ = "merchant_subscriptions"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    plan_name = Column(
+        String(30),
+        default="starter",
+        nullable=False
+    )
+
+    status = Column(
+        String(30),
+        default="pending",
+        nullable=False
+    )
+
+    started_at = Column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    expires_at = Column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
