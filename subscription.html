@@ -1,1 +1,379 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscriptions | PayNova</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #080d18;
+    color: #f8fafc;
+    min-height: 100vh;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 7%;
+    border-bottom: 1px solid #1e293b;
+    background: #0b1220;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #60a5fa;
+}
+
+.back {
+    text-decoration: none;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.back:hover {
+    background: #1e293b;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 55px 20px;
+}
+
+.heading {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.heading h1 {
+    font-size: 36px;
+    margin-bottom: 13px;
+}
+
+.heading p {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.status {
+    max-width: 600px;
+    margin: 0 auto 35px;
+    padding: 17px 20px;
+    background: #111c2e;
+    border: 1px solid #263b59;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.status strong {
+    color: #60a5fa;
+}
+
+.status p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.card {
+    background: #111827;
+    border: 1px solid #263449;
+    border-radius: 17px;
+    padding: 27px 23px;
+    display: flex;
+    flex-direction: column;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #3b82f6;
+}
+
+.card.featured {
+    border: 1px solid #3b82f6;
+    background: linear-gradient(160deg, #14243d, #111827 65%);
+}
+
+.tag {
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 13px;
+}
+
+.card h2 {
+    font-size: 23px;
+    margin-bottom: 9px;
+}
+
+.description {
+    color: #94a3b8;
+    font-size: 13px;
+    min-height: 36px;
+    line-height: 1.5;
+}
+
+.price {
+    font-size: 34px;
+    font-weight: 800;
+    margin: 23px 0;
+}
+
+.price span {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.features {
+    list-style: none;
+    margin-bottom: 25px;
+    flex: 1;
+}
+
+.features li {
+    color: #cbd5e1;
+    font-size: 13px;
+    padding: 10px 0;
+    border-bottom: 1px solid #263449;
+}
+
+.features li::before {
+    content: "✓";
+    color: #60a5fa;
+    margin-right: 9px;
+    font-weight: bold;
+}
+
+.choose {
+    width: 100%;
+    padding: 13px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.choose:hover {
+    background: #1d4ed8;
+}
+
+.choose.selected {
+    background: #166534;
+}
+
+.notice {
+    display: none;
+    margin-top: 25px;
+    padding: 16px;
+    background: #132b23;
+    border: 1px solid #166534;
+    color: #bbf7d0;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.notice.show {
+    display: block;
+}
+
+.footer-note {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 40px;
+}
+
+@media (max-width: 850px) {
+    .plans {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        margin: auto;
+    }
+
+    .heading h1 {
+        font-size: 29px;
+    }
+
+    .container {
+        padding-top: 38px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">PayNova</div>
+    <a href="/dashboard.html" class="back">
+        ← Dashboard
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Choose Your Plan</h1>
+        <p>
+            Simple pricing. Powerful payment infrastructure.
+            <br>
+            Choose the plan that suits your business.
+        </p>
+    </section>
+
+    <section class="status">
+        <strong>Subscription Status: Not Connected</strong>
+        <p>
+            Your subscription information will appear here
+            after the backend subscription system is connected.
+        </p>
+    </section>
+
+    <section class="plans">
+
+        <!-- STARTER -->
+
+        <article class="card">
+            <div class="tag">GET STARTED</div>
+            <h2>Starter</h2>
+            <p class="description">
+                Essential tools for getting started.
+            </p>
+
+            <div class="price">
+                ₹49 <span>/ month</span>
+            </div>
+
+            <ul class="features">
+                <li>Payment session demo</li>
+                <li>QR generation demo</li>
+                <li>Basic dashboard</li>
+                <li>Payment history interface</li>
+                <li>Basic API access interface</li>
+            </ul>
+
+            <button class="choose" onclick="selectPlan('Starter', this)">
+                Choose Starter
+            </button>
+        </article>
+
+        <!-- GROWTH -->
+
+        <article class="card featured">
+            <div class="tag">POPULAR PLAN</div>
+            <h2>Growth</h2>
+            <p class="description">
+                More tools for growing businesses.
+            </p>
+
+            <div class="price">
+                ₹99 <span>/ month</span>
+            </div>
+
+            <ul class="features">
+                <li>Everything in Starter</li>
+                <li>Analytics interface</li>
+                <li>Notification interface</li>
+                <li>Webhook configuration interface</li>
+                <li>Reports interface</li>
+            </ul>
+
+            <button class="choose" onclick="selectPlan('Growth', this)">
+                Choose Growth
+            </button>
+        </article>
+
+        <!-- BUSINESS -->
+
+        <article class="card">
+            <div class="tag">ADVANCED</div>
+            <h2>Business</h2>
+            <p class="description">
+                Advanced tools for larger operations.
+            </p>
+
+            <div class="price">
+                ₹299 <span>/ month</span>
+            </div>
+
+            <ul class="features">
+                <li>Everything in Growth</li>
+                <li>Multiple API key interface</li>
+                <li>Advanced analytics interface</li>
+                <li>Advanced webhook interface</li>
+                <li>Developer support option</li>
+            </ul>
+
+            <button class="choose" onclick="selectPlan('Business', this)">
+                Choose Business
+            </button>
+        </article>
+
+    </section>
+
+    <div id="notice" class="notice"></div>
+
+    <p class="footer-note">
+        Prices shown are proposed demo prices, not active charges.
+        <br>
+        Plan selection on this page does not activate a subscription.
+        <br>
+        Real billing will require an approved payment-provider integration.
+    </p>
+
+</main>
+
+<script>
+function selectPlan(plan, button) {
+
+    document.querySelectorAll(".choose").forEach(btn => {
+        btn.classList.remove("selected");
+        btn.textContent = btn.textContent.replace("Selected", "Choose");
+    });
+
+    button.classList.add("selected");
+    button.textContent = "Selected ✓";
+
+    const notice = document.getElementById("notice");
+
+    notice.innerHTML =
+        "<strong>" + plan + " plan selected!</strong><br>" +
+        "This is a demo selection only. No payment has been made " +
+        "and no subscription has been activated.";
+
+    notice.classList.add("show");
+}
+</script>
+
+</body>
+              </html>
+
