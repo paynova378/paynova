@@ -356,3 +356,54 @@ class BillingRecord(Base):
 
     merchant = relationship("Merchant")
   
+
+# ==================================
+# PAYMENT EVENT HISTORY
+# ==================================
+
+class PaymentEvent(Base):
+    __tablename__ = "payment_events"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    payment_id = Column(
+        String,
+        ForeignKey("payments.id"),
+        nullable=True,
+        index=True
+    )
+
+    session_id = Column(
+        String,
+        ForeignKey("payment_sessions.id"),
+        nullable=True,
+        index=True
+    )
+
+    merchant_id = Column(
+        String,
+        ForeignKey("merchants.id"),
+        nullable=False,
+        index=True
+    )
+
+    event_type = Column(String(50), nullable=False)
+
+    description = Column(String(255), nullable=True)
+
+    source = Column(
+        String(30),
+        default="sandbox",
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    merchant = relationship("Merchant")
+    payment = relationship("Payment")
+    session = relationship("PaymentSession")
+    
