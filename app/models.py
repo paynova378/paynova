@@ -138,7 +138,8 @@ class Payment(Base):
     amount_paise = Column(Integer, nullable=False)
     currency = Column(String(3), default="INR", nullable=False)
     status = Column(String(30), default="created", nullable=False)
-
+idempotency_key = Column(String(128), nullable=True)
+request_fingerprint = Column(String(64), nullable=True)
     created_at = Column(
         DateTime(timezone=True),
         default=utc_now,
