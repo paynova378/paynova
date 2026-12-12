@@ -286,3 +286,17 @@ def health():
         "mode": "sandbox"
     }
 
+# ==================================
+# TEMPORARY LEDGER VERIFICATION
+# ==================================
+
+@app.get("/debug/ledger-check")
+def ledger_check():
+
+    inspector = inspect(engine)
+
+    return {
+        "table_exists": inspector.has_table(
+            "platform_ledger_entries"
+        )
+    }
