@@ -216,7 +216,7 @@ def migrate_payment_idempotency():
 migrate_merchant_columns()
 migrate_payment_session_link()
 migrate_webhook_secret_column()
-
+migrate_payment_idempotency()
 
 # ==================================
 # API ROUTERS
