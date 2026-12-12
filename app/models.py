@@ -303,7 +303,10 @@ class MerchantSubscription(Base):
 
     plan_name = Column(String(30), default="starter", nullable=False)
     status = Column(String(30), default="pending", nullable=False)
+    # Idempotency protection
+    idempotency_key = Column(String(128), nullable=True)
 
+    request_fingerprint = Column(String(64), nullable=True)
     started_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
 
