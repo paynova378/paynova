@@ -440,3 +440,93 @@ def get_payment(
         "mode": "sandbox"
   }
   
+
+# =================================
+# AUTHENTICATED SANDBOX CONFIRMATION
+# =================================
+
+@router.post("/sandbox/{payment_id}/confirm")
+def confirm_sandbox_payment(
+    payment_id: str,
+    db: Session = Depends(get_db),
+    merchant: Merchant = Depends(
+        get_current_merchant_from_api_key
+    )
+):
+    payment = db.query(Payment).filter(
+        Payment.id == payment_id,
+        Payment.merchant_id == merchant.id
+    ).first()
+
+    if not payment:
+        raise HTTPException(
+            status_code=404,
+            detail="Payment not found"
+        )
+
+    if payment.status == "succeeded":
+        return {
+            "payment_id": payment.id,
+            "status": "succeeded",
+            "message": "Sandbox payment was already confirmed."
+        }
+
+    if payment.status != "created":
+        raise HTTPException(
+            status_code=409,
+            detail=f"Payment cannot be confirmed from status: {payment.status}"
+        )
+
+    session = None
+
+    if payment.payment_session_id:
+        session = db.query(PaymentSession).filter(
+            PaymentSession.id == payment.payment_session_id
+        ).first()
+
+        if not session or session.status != "created":
+            raise HTTPException(
+                status_code=409,
+                detail="Checkout session is not active."
+            )
+
+        if is_session_expired(session):
+            expire_session_if_needed(db, session)
+
+            raise HTTPException(
+                status_code=409,
+                detail="Checkout session has expired."
+            )
+
+    try:
+        payment.status = "succeeded"
+
+        if session:
+            session.status = "succeeded"
+
+        record_event(
+            db=db,
+            merchant_id=merchant.id,
+            payment_id=payment.id,
+            session_id=payment.payment_session_id,
+            event_type="payment_succeeded",
+            description="Sandbox payment manually confirmed. No real money collected."
+        )
+
+        db.commit()
+        db.refresh(payment)
+
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "payment_id": payment.id,
+        "amount_paise": payment.amount_paise,
+        "currency": payment.currency,
+        "status": payment.status,
+        "mode": "sandbox",
+        "real_money_collected": False,
+        "message": "Sandbox payment confirmation successful."
+    }
+    
