@@ -499,3 +499,29 @@ class WebhookDelivery(Base):
 
     event = relationship("PaymentEvent")
   
+# ==================================
+# PAYNOVA PLATFORM LEDGER
+# ==================================
+
+class PlatformLedgerEntry(Base):
+    __tablename__ = "platform_ledger_entries"
+
+    id = Column(String, primary_key=True, default=generate_id)
+
+    reference_id = Column(String(100), nullable=False, unique=True)
+
+    entry_type = Column(String(50), nullable=False)
+
+    amount_paise = Column(Integer, nullable=False)
+
+    currency = Column(String(3), default="INR", nullable=False)
+
+    description = Column(String(255), nullable=True)
+
+    source = Column(String(30), default="sandbox", nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now,
+        nullable=False
+    )
