@@ -142,6 +142,74 @@ def migrate_webhook_secret_column():
 
 
 # ==================================
+# PAYMENT IDEMPOTENCY MIGRATION
+# ==================================
+
+def migrate_payment_idempotency():
+
+    inspector = inspect(engine)
+
+    if "payments" not in inspector.get_table_names():
+        return
+
+    columns = [
+        column["name"]
+        for column in inspector.get_columns("payments")
+    ]
+
+    with engine.begin() as connection:
+
+        if "idempotency_key" not in columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE payments "
+                    "ADD COLUMN idempotency_key VARCHAR(128)"
+                )
+            )
+
+        if "request_fingerprint" not in columns:
+            connection.execute(
+                text(
+                    "ALTER TABLE payments "
+                    "ADD COLUMN request_fingerprint VARCHAR(64)"
+                )
+            )
+
+        constraints = inspect(connection).get_unique_constraints(
+            "payments"
+        )
+
+        constraint_names = [
+            item["name"] for item in constraints
+        ]
+
+        if "uq_payment_merchant_idempotency" not in constraint_names:
+
+            duplicates = connection.execute(
+                text("""
+                    SELECT merchant_id, idempotency_key
+                    FROM payments
+                    WHERE idempotency_key IS NOT NULL
+                    GROUP BY merchant_id, idempotency_key
+                    HAVING COUNT(*) > 1
+                """)
+            ).fetchall()
+
+            if duplicates:
+                raise RuntimeError(
+                    "Duplicate idempotency keys found. "
+                    "Migration stopped safely."
+                )
+
+            connection.execute(
+                text("""
+                    ALTER TABLE payments
+                    ADD CONSTRAINT uq_payment_merchant_idempotency
+                    UNIQUE (merchant_id, idempotency_key)
+                """)
+            )
+            
+# ==================================
 # RUN MIGRATIONS
 # ==================================
 
