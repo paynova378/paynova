@@ -110,7 +110,13 @@ class PaymentSession(Base):
 
 class Payment(Base):
     __tablename__ = "payments"
-
+    __table_args__ = (
+        UniqueConstraint(
+            "merchant_id",
+            "idempotency_key",
+            name="uq_payment_merchant_idempotency"
+        ),
+    )
     id = Column(String, primary_key=True, default=generate_id)
 
     merchant_id = Column(
