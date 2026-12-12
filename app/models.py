@@ -9,7 +9,8 @@ from sqlalchemy import (
     Integer,
     ForeignKey,
     Boolean,
-    Text
+    Text,
+    UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 
