@@ -514,7 +514,7 @@ def confirm_sandbox_payment(
                 detail="Checkout session has expired."
             )
 
-    try:
+        try:
         payment.status = "succeeded"
 
         if session:
@@ -528,35 +528,37 @@ def confirm_sandbox_payment(
             event_type="payment_succeeded",
             description="Sandbox payment manually confirmed. No real money collected."
         )
-    active_subscription = (
-        db.query(MerchantSubscription)
-        .filter(
-            MerchantSubscription.merchant_id == merchant.id,
-            MerchantSubscription.status == "active"
-        )
-        .order_by(
-            MerchantSubscription.created_at.desc()
-        )
-        .first()
-    )
 
-    if active_subscription:
-        fee_paise = calculate_platform_fee(
-            payment.amount_paise,
-            active_subscription.plan_name
-        )
-
-        if fee_paise > 0:
-            record_platform_revenue(
-                db=db,
-                reference_id=f"payment:{payment.id}:revenue",
-                amount_paise=fee_paise,
-                description=(
-                    f"Sandbox transaction fee - "
-                    f"{active_subscription.plan_name}"
-                ),
-                source="sandbox"
+        active_subscription = (
+            db.query(MerchantSubscription)
+            .filter(
+                MerchantSubscription.merchant_id == merchant.id,
+                MerchantSubscription.status == "active"
             )
+            .order_by(
+                MerchantSubscription.created_at.desc()
+            )
+            .first()
+        )
+
+        if active_subscription:
+            fee_paise = calculate_platform_fee(
+                payment.amount_paise,
+                active_subscription.plan_name
+            )
+
+            if fee_paise > 0:
+                record_platform_revenue(
+                    db=db,
+                    reference_id=f"payment:{payment.id}:revenue",
+                    amount_paise=fee_paise,
+                    description=(
+                        f"Sandbox transaction fee - "
+                        f"{active_subscription.plan_name}"
+                    ),
+                    source="sandbox"
+                )
+
         db.commit()
         db.refresh(payment)
 
