@@ -528,19 +528,7 @@ def confirm_sandbox_payment(
             event_type="payment_succeeded",
             description="Sandbox payment manually confirmed. No real money collected."
         )
-        record_event(
-            db=db,
-            merchant_id=merchant.id,
-            payment_id=payment.id,
-            session_id=payment.payment_session_id,
-            event_type="payment_succeeded",
-            description="Sandbox payment manually confirmed. No real money collected."
-        )
 
-        # PASTE REVENUE CODE HERE — LINE 531
-
-        db.commit()
-        db.refresh(payment)
         db.commit()
         db.refresh(payment)
 
