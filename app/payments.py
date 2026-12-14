@@ -461,6 +461,7 @@ def get_payment(
 # AUTHENTICATED SANDBOX CONFIRMATION
 # =================================
 
+
 @router.post("/sandbox/{payment_id}/confirm")
 def confirm_sandbox_payment(
     payment_id: str,
@@ -514,7 +515,7 @@ def confirm_sandbox_payment(
                 detail="Checkout session has expired."
             )
 
-        try:
+    try:
         payment.status = "succeeded"
 
         if session:
@@ -575,4 +576,3 @@ def confirm_sandbox_payment(
         "real_money_collected": False,
         "message": "Sandbox payment confirmation successful."
     }
-    
