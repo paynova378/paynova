@@ -12,7 +12,8 @@ from app.models import (
     Payment,
     PaymentSession,
     PaymentEvent,
-    Merchant
+    Merchant,
+    MerchantSubscription
 )
 from app.schemas import PaymentCreate
 from app.api_key_auth import get_current_merchant_from_api_key
