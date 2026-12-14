@@ -1,4 +1,4 @@
-
+from app.ledger import record_platform_revenue
 import hashlib
 import json
 from datetime import datetime, timedelta, timezone
