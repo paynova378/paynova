@@ -76,7 +76,22 @@ def payment_response(payment, replayed=False):
         "idempotent_replay": replayed
     }
 
+def calculate_platform_fee(
+    amount_paise: int,
+    plan_name: str
+) -> int:
+    fee_rates = {
+        "starter": 5,
+        "growth": 4,
+        "business": 2
+    }
 
+    rate = fee_rates.get(plan_name.lower())
+
+    if rate is None:
+        raise ValueError("Invalid subscription plan")
+
+    return (amount_paise * rate) // 100
 def is_session_expired(session):
     expires_at = session.expires_at
 
