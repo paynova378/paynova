@@ -584,7 +584,8 @@ def confirm_sandbox_payment(
                 ),
                 source="sandbox"
             )
-        db.refresh(payment)
+        db.commit()
+db.refresh(payment)
 
     except Exception:
         db.rollback()
