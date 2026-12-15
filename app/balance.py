@@ -24,8 +24,12 @@ def get_balance(
     )
 
     balance_paise = sum(
-        transaction.amount_paise
-        for transaction in transactions
+    transaction.amount_paise
+    if transaction.transaction_type == "credit"
+    else -transaction.amount_paise
+    if transaction.transaction_type == "debit"
+    else 0
+    for transaction in transactions
     )
 
     return {
