@@ -66,7 +66,7 @@ def admin_login(data: AdminLogin):
         data.email.strip().lower(),
         admin_email.strip().lower()
     )
-
+logger.info("ADMIN EMAIL MATCH: %s", email_valid)
     try:
         password_valid = verify_password(
             data.password,
