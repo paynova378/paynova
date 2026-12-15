@@ -531,6 +531,8 @@ def confirm_sandbox_payment(
             description="Sandbox payment manually confirmed. No real money collected."
         )
 
+                fee_paise = 0
+
         active_subscription = (
             db.query(MerchantSubscription)
             .filter(
@@ -549,19 +551,39 @@ def confirm_sandbox_payment(
                 active_subscription.plan_name
             )
 
-            if fee_paise > 0:
-                record_platform_revenue(
-                    db=db,
-                    reference_id=f"payment:{payment.id}:revenue",
+        # Sandbox merchant credit
+        db.add(
+            BalanceTransaction(
+                merchant_id=merchant.id,
+                amount_paise=payment.amount_paise,
+                transaction_type="credit",
+                description=f"Sandbox payment credit: {payment.id}",
+                source="sandbox"
+            )
+        )
+
+        # Sandbox platform fee debit
+        if fee_paise > 0:
+            db.add(
+                BalanceTransaction(
+                    merchant_id=merchant.id,
                     amount_paise=fee_paise,
-                    description=(
-                        f"Sandbox transaction fee - "
-                        f"{active_subscription.plan_name}"
-                    ),
+                    transaction_type="debit",
+                    description=f"Sandbox platform fee: {payment.id}",
                     source="sandbox"
                 )
+            )
 
-        db.commit()
+            record_platform_revenue(
+                db=db,
+                reference_id=f"payment:{payment.id}:revenue",
+                amount_paise=fee_paise,
+                description=(
+                    f"Sandbox transaction fee - "
+                    f"{active_subscription.plan_name}"
+                ),
+                source="sandbox"
+            )
         db.refresh(payment)
 
     except Exception:
