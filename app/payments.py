@@ -463,6 +463,7 @@ def get_payment(
 # =================================
 
 
+
 @router.post("/sandbox/{payment_id}/confirm")
 def confirm_sandbox_payment(
     payment_id: str,
@@ -531,7 +532,7 @@ def confirm_sandbox_payment(
             description="Sandbox payment manually confirmed. No real money collected."
         )
 
-                fee_paise = 0
+        fee_paise = 0
 
         active_subscription = (
             db.query(MerchantSubscription)
@@ -551,7 +552,7 @@ def confirm_sandbox_payment(
                 active_subscription.plan_name
             )
 
-        # Sandbox merchant credit
+        # Record sandbox merchant credit
         db.add(
             BalanceTransaction(
                 merchant_id=merchant.id,
@@ -562,7 +563,7 @@ def confirm_sandbox_payment(
             )
         )
 
-        # Sandbox platform fee debit
+        # Record sandbox platform fee debit
         if fee_paise > 0:
             db.add(
                 BalanceTransaction(
@@ -584,8 +585,9 @@ def confirm_sandbox_payment(
                 ),
                 source="sandbox"
             )
+
         db.commit()
-db.refresh(payment)
+        db.refresh(payment)
 
     except Exception:
         db.rollback()
@@ -600,3 +602,4 @@ db.refresh(payment)
         "real_money_collected": False,
         "message": "Sandbox payment confirmation successful."
     }
+    
