@@ -234,7 +234,7 @@ app.include_router(withdrawals_router)
 app.include_router(subscriptions_router)
 app.include_router(webhooks_router)
 app.include_router(admin_router)
-
+app.include_router(accounts_router)
 
 # ==================================
 # FRONTEND ROUTES
