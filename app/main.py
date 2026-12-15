@@ -17,7 +17,7 @@ from app.withdrawals import router as withdrawals_router
 from app.subscriptions import router as subscriptions_router
 from app.webhooks import router as webhooks_router
 from app.admin import router as admin_router
-
+from app.accounts import router as accounts_router
 
 app = FastAPI(
     title="PayNova API",
