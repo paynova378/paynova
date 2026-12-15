@@ -3,7 +3,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Merchant, MerchantSubscription
+from app.models import (
+    Merchant,
+    MerchantSubscription,
+    BillingRecord
+)
 from app.schemas import (
     SubscriptionCreate,
     SubscriptionResponse
