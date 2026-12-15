@@ -75,7 +75,7 @@ logger.info("ADMIN EMAIL MATCH: %s", email_valid)
     except Exception:
         logger.exception("Admin password verification failed.")
         password_valid = False
-
+logger.info("ADMIN PASSWORD MATCH: %s", password_valid)
     if not email_valid or not password_valid:
         raise HTTPException(
             status_code=401,
