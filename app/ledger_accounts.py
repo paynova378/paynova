@@ -159,7 +159,7 @@ def ensure_merchant_payable_account(
 
     currency = validate_currency(merchant.account_currency)
 
-    account_code = f"MERCHANT_PAYABLE_{merchant.id}"
+    account_code = f"MP:{merchant.id}"
 
     return get_or_create_account(
         db=db,
