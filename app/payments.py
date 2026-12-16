@@ -81,6 +81,7 @@ def payment_response(payment, replayed=False):
 
 
 
+
 def calculate_platform_fee(
     amount_paise: int,
     plan_name: str
@@ -99,13 +100,16 @@ def calculate_platform_fee(
     return (amount_paise * rate) // 100
 
 
-    
+def is_session_expired(session):
     expires_at = session.expires_at
 
     if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=timezone.utc)
 
     return utc_now() >= expires_at
+
+
+
 
 
 def expire_session_if_needed(db, session):
