@@ -81,6 +81,25 @@ def payment_response(payment, replayed=False):
 
 
 
+def calculate_platform_fee(
+    amount_paise: int,
+    plan_name: str
+) -> int:
+    fee_rates = {
+        "starter": 5,
+        "growth": 4,
+        "business": 0
+    }
+
+    rate = fee_rates.get(plan_name.strip().lower())
+
+    if rate is None:
+        raise ValueError("Invalid subscription plan")
+
+    return (amount_paise * rate) // 100
+
+
+    
     expires_at = session.expires_at
 
     if expires_at.tzinfo is None:
